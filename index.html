@@ -1815,6 +1815,23 @@ box-shadow: 0 12px 40px var(--shadow-md);
       text-align: right; letter-spacing: 0.02em;
     }
 
+    /* ── Broken imports ──────────────────────────────────────────────────── */
+
+    .lesson-chip-warn {
+      margin-left: auto; font-size: 0.72rem; line-height: 1;
+      color: var(--gold); flex: none;
+    }
+    .import-banner {
+      font-size: 0.82rem; color: var(--ink-light); line-height: 1.65;
+      padding: 14px 16px; margin-bottom: 16px;
+      background: var(--red-soft); border: 1px solid var(--red);
+      border-radius: var(--r-sm);
+    }
+    .import-banner strong { color: var(--red); display: block; margin-bottom: 5px; }
+    .import-banner-fix { color: var(--ink-muted); font-size: 0.76rem; margin-top: 8px; }
+    .lesson-row.broken { border-color: var(--red); }
+    .lesson-row-prob { font-size: 0.73rem; color: var(--red); margin-top: 3px; }
+
     .les-quiz-hint {
       font-size: 0.78rem; color: var(--ink-muted);
       max-width: 54ch; margin: 0 auto 4px;
@@ -5569,6 +5586,40 @@ async function deleteLesson(id) {
   renderSidebarLessons();
 }
 
+// What actually goes wrong with an import, as opposed to how big a lesson is.
+// A lesson comes in as a package — vocabulary, sentences, recordings, the
+// photos of the board — and any part of it can fail to arrive without the
+// lesson looking any different in a list. These are the failures worth
+// interrupting you about; a lesson that is simply short is not one of them.
+//
+// Missing images are deliberately not here. Plenty of lessons never had any,
+// so flagging them would cry wolf on about a quarter of the archive.
+function lessonProblems(id) {
+  const vocab = getAllVocab(id);
+  const sents = getAllSentences(id);
+  const out = [];
+
+  if (!vocab.length) out.push('no vocabulary came in');
+  if (!sents.length) out.push('no sentences came in');
+
+  const noAudio = sents.filter(s => !s.audio).length;
+  if (sents.length && noAudio === sents.length) {
+    out.push('the recordings never made it in');
+  } else if (noAudio > Math.max(1, Math.round(sents.length * 0.1))) {
+    // One or two silent lines are usually headings, not a failure.
+    out.push(`${noAudio} sentences have no audio`);
+  }
+
+  const noMeaning = vocab.filter(v => !String(v.meaning || '').trim()).length;
+  if (noMeaning) out.push(`${noMeaning} word${noMeaning === 1 ? '' : 's'} with no meaning`);
+  const noPinyin = vocab.filter(v => !String(v.pinyin || '').trim()).length;
+  if (noPinyin) out.push(`${noPinyin} word${noPinyin === 1 ? '' : 's'} with no pinyin`);
+  const noTrans = sents.filter(s => !String(s.translation || '').trim()).length;
+  if (noTrans) out.push(`${noTrans} sentence${noTrans === 1 ? '' : 's'} with no translation`);
+
+  return out;
+}
+
 function renderLessonsManager() {
   const lessons = Object.values(state.lessons);
   const table = document.getElementById('lessonListTable');
@@ -5577,16 +5628,29 @@ function renderLessonsManager() {
     table.innerHTML = `<div class="empty-state"><div class="es-icon">📋</div><h3>No lessons yet</h3></div>`;
     return;
   }
-  table.innerHTML = lessons.map(l => `
-    <div class="lesson-row">
-      <span class="lesson-row-icon">📖</span>
+
+  const broken = lessons.filter(l => lessonProblems(l.id).length);
+  const banner = broken.length
+    ? `<div class="import-banner">
+         <strong>${broken.length === 1 ? 'One lesson did not import cleanly' : `${broken.length} lessons did not import cleanly`}.</strong>
+         ${broken.map(l => `${esc(l.date)} — ${esc(lessonProblems(l.id).join('; '))}`).join('<br>')}
+         <div class="import-banner-fix">Re-import that day's package to fix it; the lesson zip is the source, not this page.</div>
+       </div>`
+    : '';
+
+  table.innerHTML = banner + lessons.map(l => {
+    const probs = lessonProblems(l.id);
+    return `
+    <div class="lesson-row ${probs.length ? 'broken' : ''}">
+      <span class="lesson-row-icon">${probs.length ? '⚠️' : '📖'}</span>
       <div class="lesson-row-info">
         <div class="lesson-row-title">${l.title}</div>
         <div class="lesson-row-meta">${l.vocabCount} words · ${l.sentenceCount} sentences${l.images?.length ? ` · ${l.images.length} materials` : ''} · ${l.date}</div>
+        ${probs.length ? `<div class="lesson-row-prob">${esc(probs.join(' · '))}</div>` : ''}
       </div>
       <button class="lesson-row-del" onclick="deleteLesson('${l.id}')" title="Delete lesson">✕</button>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 // ─────────────────────────────────────────────
@@ -5603,13 +5667,18 @@ function renderSidebarLessons() {
     <div class="lesson-chip ${!state.activeLesson ? 'active-lesson' : ''}" onclick="setActiveLesson(null)">
       <div class="lesson-dot" style="background:var(--ink-muted)"></div>
       <span class="lesson-chip-text">All Lessons</span>
-    </div>` + lessons.map(l => `
+    </div>` + lessons.map(l => {
+      // The chip used to carry the lesson's word count, which measured how big
+      // the import was rather than whether it worked. The only thing worth the
+      // space is the lesson that came in broken, so nothing shows unless one did.
+      const probs = lessonProblems(l.id);
+      return `
     <div class="lesson-chip ${state.activeLesson === l.id ? 'active-lesson' : ''}" onclick="setActiveLesson('${l.id}')">
       <div class="lesson-dot"></div>
       <span class="lesson-chip-text">${l.date}</span>
-      <span style="font-size:0.6rem;color:rgba(255,255,255,0.3);margin-left:auto">${l.vocabCount}w</span>
-    </div>
-  `).join('');
+      ${probs.length ? `<span class="lesson-chip-warn" title="${esc(probs.join('; '))}">⚠</span>` : ''}
+    </div>`;
+  }).join('');
 }
 
 function setActiveLesson(id) {
