@@ -3579,15 +3579,6 @@ const SYLLABUS = [
     phrases: '在 + V (right now)',
   },
   {
-    id: 'st_guo', level: 2, kind: 'structure',
-    title: '过 — have done it at some point',
-    gist: 'Experience, not completion.',
-    shape: 'verb + 过',
-    explain: '过 says the thing has happened at least once in your life: 我去过中国 — I’ve been to China. It answers "have you ever", where 了 answers "did you".',
-    watch: 'Negated it keeps the 过 and takes 没: 没去过 — have never been.',
-    ex: { any: ['过'], none: ['过一会儿'], gap: '过', confuse: ['了', '着', '在'] },
-  },
-  {
     id: 'st_tai', level: 2, kind: 'structure',
     title: '太…了 — more than you want',
     gist: 'Not "very". Too much.',
@@ -3635,16 +3626,6 @@ const SYLLABUS = [
     ex: { any: ['会', '能', '可以'], gap: '能', confuse: ['会', '可以', '要'] },
   },
   {
-    id: 'st_when', level: 2, kind: 'structure',
-    title: '的时候, 以前, 以后 — framing the time',
-    gist: 'The frame clamps to the end of the clause it covers.',
-    shape: 'clause + 的时候 / 以前 / 以后',
-    explain: 'Say the event, then say when it sits: 吃饭的时候 — when eating. 下课以后 — after class. 三年前 — three years ago. The marker closes the clause rather than opening it.',
-    watch: 'English opens with it — "when I was eating" — so the order reverses.',
-    ex: { any: ['的时候', '以前', '以后', '前', '后'], min: 5 },
-    phrases: '的时候 / 之前 / 以后 (time frames)',
-  },
-  {
     id: 'fn_past', level: 2, kind: 'function',
     title: 'Talking about what you did',
     gist: 'A past time word, then the verb, then 了.',
@@ -3671,6 +3652,30 @@ const SYLLABUS = [
   },
 
   // ── HSK 3 ──────────────────────────────────────────────────────────────
+  //
+  // 过 and the time frames open this level rather than HSK 2, where the
+  // standard grammar progression puts them: 过 and 以前 are both HSK 3 words
+  // in the lists the rest of the app tags by, so teaching them a level earlier
+  // had a word card reading HSK 3 inside an HSK 2 unit.
+  {
+    id: 'st_guo', level: 3, kind: 'structure',
+    title: '过 — have done it at some point',
+    gist: 'Experience, not completion.',
+    shape: 'verb + 过',
+    explain: '过 says the thing has happened at least once in your life: 我去过中国 — I’ve been to China. It answers "have you ever", where 了 answers "did you".',
+    watch: 'Negated it keeps the 过 and takes 没: 没去过 — have never been.',
+    ex: { any: ['过'], none: ['过一会儿'], gap: '过', confuse: ['了', '着', '在'] },
+  },
+  {
+    id: 'st_when', level: 3, kind: 'structure',
+    title: '的时候, 以前, 以后 — framing the time',
+    gist: 'The frame clamps to the end of the clause it covers.',
+    shape: 'clause + 的时候 / 以前 / 以后',
+    explain: 'Say the event, then say when it sits: 吃饭的时候 — when eating. 下课以后 — after class. 三年前 — three years ago. The marker closes the clause rather than opening it.',
+    watch: 'English opens with it — "when I was eating" — so the order reverses.',
+    ex: { any: ['的时候', '以前', '以后', '前', '后'], min: 5 },
+    phrases: '的时候 / 之前 / 以后 (time frames)',
+  },
   {
     id: 'st_bi', level: 3, kind: 'structure',
     title: '比 — comparing two things',
