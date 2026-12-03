@@ -3035,6 +3035,12 @@ const LESSON13_SENTENCES = [
 // with no teacher recordings at all - every card here falls back to TTS. The
 // three images are the hotel front-desk dialogue, its comic strip and the
 // pattern drill that cards 25-31 practise.
+// No audio, and not for want of importing it. Checked against the package
+// (2026-11-12-Joshua_Pritchard.zip) on 2026-12-03: it holds one HTML file whose
+// 31 sentences each carry audio:"", and no media beyond the three board photos.
+// Vocabulary, sentences and images all match it, the images byte for byte, so
+// there is nothing further to pull in. Only a fresh export with the recordings
+// in it would change this — re-importing the zip we have will not.
 const LESSON13 = {
   id: 'Joshua_Pritchard-2026-11-12',
   title: 'Joshua Pritchard - 2026.11.12',
@@ -5604,7 +5610,7 @@ function lessonProblems(id) {
 
   const noAudio = sents.filter(s => !s.audio).length;
   if (sents.length && noAudio === sents.length) {
-    out.push('the recordings never made it in');
+    out.push('no teacher recordings — sentences fall back to synthesised audio');
   } else if (noAudio > Math.max(1, Math.round(sents.length * 0.1))) {
     // One or two silent lines are usually headings, not a failure.
     out.push(`${noAudio} sentences have no audio`);
@@ -5634,7 +5640,7 @@ function renderLessonsManager() {
     ? `<div class="import-banner">
          <strong>${broken.length === 1 ? 'One lesson did not import cleanly' : `${broken.length} lessons did not import cleanly`}.</strong>
          ${broken.map(l => `${esc(l.date)} — ${esc(lessonProblems(l.id).join('; '))}`).join('<br>')}
-         <div class="import-banner-fix">Re-import that day's package to fix it; the lesson zip is the source, not this page.</div>
+         <div class="import-banner-fix">Re-import that day's package if it has what is missing — the lesson zip is the source, not this page. Some exports go out without their recordings, and then there is nothing to re-import.</div>
        </div>`
     : '';
 
