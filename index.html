@@ -1535,6 +1535,123 @@ box-shadow: 0 12px 40px var(--shadow-md);
     .imm-item.done { opacity: 0.55; background: var(--surface2); }
     .imm-item.done .imm-title, .imm-item.done .imm-where { color: var(--ink-muted); }
     .imm-item.done .imm-where a { color: var(--ink-muted); }
+
+    /* ── TODAY: pick-up-here and the level snapshot ──────────────────────── */
+
+    .dash-wide { margin-bottom: 22px; }
+
+    /* The one suggestion gets the dark treatment the Levels intro uses, so the
+       eye lands on it before the counters. */
+    .pick-card {
+      background: linear-gradient(135deg, var(--ink) 0%, #3a1e0c 100%);
+      border-color: transparent;
+      color: #f0e4d2;
+      box-shadow: 0 4px 18px var(--shadow);
+    }
+    .pick-card h3 { color: #fff; border-bottom-color: rgba(255,255,255,0.18); }
+    .pick-lead { font-size: 0.9rem; color: rgba(255,255,255,0.82); line-height: 1.6; max-width: 62ch; }
+    .pick-lead strong { color: #fff; }
+    .pick-chars {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.3rem; letter-spacing: 0.06em; color: #fff;
+      margin: 12px 0 4px; line-height: 1.7;
+    }
+    .pick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .pick-actions .btn-ghost {
+      border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.85); background: transparent;
+    }
+    .pick-actions .btn-ghost:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    .snap-verdict {
+      font-size: 0.88rem; color: var(--ink-light); line-height: 1.65;
+      max-width: 70ch; margin-bottom: 18px;
+    }
+    .snap-rows { display: flex; flex-direction: column; gap: 2px; }
+    .snap-row {
+      display: grid;
+      /* minmax(0,…) on the flexible columns so the bar keeps its share as the
+         pane narrows instead of being squeezed to nothing by the fixed ones. */
+      grid-template-columns: 122px minmax(40px, 1fr) 62px minmax(0, 190px);
+      align-items: center; gap: 12px;
+      padding: 7px 8px; border-radius: var(--r-sm);
+      cursor: pointer; transition: background 0.15s;
+    }
+    .snap-row:hover { background: var(--surface2); }
+    .snap-row.current { background: var(--red-soft); }
+    .snap-label {
+      font-size: 0.82rem; font-weight: 500; color: var(--ink);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .snap-now {
+      font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.08em;
+      background: var(--red); color: #fff; padding: 2px 5px; border-radius: 3px;
+    }
+    .snap-track { height: 7px; border-radius: 5px; background: var(--surface2); overflow: hidden; }
+    .snap-fill { height: 100%; background: var(--red); transition: width 0.4s ease; }
+    .snap-num {
+      font-size: 0.78rem; color: var(--ink); text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .snap-scale { font-size: 0.7rem; color: var(--ink-muted); }
+
+    /* ── LEVELS: track headers above the step rows ───────────────────────── */
+
+    .lvl-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
+      margin: 30px 0 8px; padding-bottom: 9px;
+      border-bottom: 2px solid var(--border);
+    }
+    .lvl-head:first-child { margin-top: 4px; }
+    .lvl-head-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700; color: var(--ink);
+      display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    }
+    .lvl-head-meta { font-size: 0.74rem; color: var(--ink-muted); margin-top: 4px; }
+    .lvl-head-actions { display: flex; gap: 7px; flex: none; }
+    .lvl-mini-btn { padding: 5px 11px; font-size: 0.72rem; }
+    .lvl-bar {
+      height: 5px; border-radius: 4px; background: var(--surface2);
+      overflow: hidden; margin-bottom: 10px;
+    }
+    .lvl-bar-fill { height: 100%; background: var(--red); transition: width 0.4s ease; }
+    /* The characters in the step are the most useful preview of it, so they get
+       the Chinese face rather than the UI one. */
+    .lvl-row-chars {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.95rem; letter-spacing: 0.04em; color: var(--ink-light);
+      margin-top: 2px;
+    }
+
+    /* ── Level marker on a word card ─────────────────────────────────────── */
+
+    .lvl-badge {
+      position: absolute; top: 8px; right: 8px;
+      min-width: 17px; height: 17px; padding: 0 3px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 4px; background: var(--surface2);
+      border: 1px solid var(--border-light);
+      font-size: 0.6rem; font-weight: 600; color: var(--ink-light);
+      line-height: 1;
+    }
+    .lvl-badge-own { background: var(--gold); border-color: var(--gold); color: #fff; }
+    .lvl-badge-soft { background: transparent; color: var(--ink-muted); font-weight: 400; }
+
+    /* These have to come after the base rules above, not up with the other
+       breakpoints earlier in the sheet, or the base grid wins on equal
+       specificity and the progress bars collapse to nothing on a phone. */
+    @media (max-width: 900px) {
+      /* Drop the "x of the level" column first — the bar and the count already
+         carry the reading, and it is the part that wraps worst. */
+      .snap-row { grid-template-columns: 104px minmax(40px, 1fr) 58px; }
+      .snap-scale { display: none; }
+    }
+    @media (max-width: 768px) {
+      .lvl-head { align-items: flex-start; }
+      .lvl-head-actions { width: 100%; }
+      .pick-chars { font-size: 1.15rem; }
+    }
   </style>
 </head>
 <body>
@@ -1551,15 +1668,19 @@ box-shadow: 0 12px 40px var(--shadow-md);
     </div>
   </div>
   <nav class="sidebar-nav">
-    <span class="nav-section-label">Study</span>
+    <span class="nav-section-label">Where you are</span>
     <button class="nav-btn active" onclick="showView('dashboard')" id="nav-dashboard">
-      <span class="icon">📊</span> Dashboard
+      <span class="icon">📊</span> Today
     </button>
     <button class="nav-btn" onclick="showView('learn')" id="nav-learn">
-      <span class="icon">🎓</span> Learn Path
+      <span class="icon">🎓</span> Levels
     </button>
+    <button class="nav-btn" onclick="showView('patterns')" id="nav-patterns">
+      <span class="icon">🧩</span> Patterns
+    </button>
+    <span class="nav-section-label">Practice</span>
     <button class="nav-btn" onclick="showView('vocabulary')" id="nav-vocabulary">
-      <span class="icon">📚</span> Vocabulary
+      <span class="icon">📚</span> All Words
     </button>
     <button class="nav-btn" onclick="showView('flashcards')" id="nav-flashcards">
       <span class="icon">🃏</span> Flashcards
@@ -1571,15 +1692,15 @@ box-shadow: 0 12px 40px var(--shadow-md);
     <button class="nav-btn" onclick="showView('quiz')" id="nav-quiz">
       <span class="icon">✏️</span> Quiz
     </button>
+    <span class="nav-section-label">Library</span>
     <button class="nav-btn" onclick="showView('sentences')" id="nav-sentences">
       <span class="icon">💬</span> Sentences
     </button>
     <button class="nav-btn" onclick="showView('immersion')" id="nav-immersion">
       <span class="icon">🎬</span> Immersion Work
     </button>
-    <span class="nav-section-label">Manage</span>
     <button class="nav-btn" onclick="showView('lessons')" id="nav-lessons">
-      <span class="icon">📋</span> Lessons
+      <span class="icon">📋</span> Lesson Archive
     </button>
   </nav>
   <div class="sidebar-lessons" id="sidebarLessons"></div>
@@ -1602,18 +1723,26 @@ box-shadow: 0 12px 40px var(--shadow-md);
 
     <!-- DASHBOARD -->
     <div class="view active" id="view-dashboard">
+      <div class="dash-card dash-wide pick-card">
+        <h3>Pick up here</h3>
+        <div id="pickUpBody"></div>
+      </div>
       <div class="stats-grid" id="statsGrid"></div>
+      <div class="dash-card dash-wide">
+        <h3>Where you are</h3>
+        <div id="snapshotBody"></div>
+      </div>
       <div class="dashboard-grid">
         <div class="dash-card">
-          <h3>Quick Actions</h3>
+          <h3>Keep it warm</h3>
           <div class="quick-actions">
             <button class="quick-btn" onclick="showView('flashcards')">
               <span class="qicon">🃏</span>
               <div><div>Flashcard Drill</div><div class="quick-btn-desc">Practice character recall</div></div>
             </button>
-            <button class="quick-btn" onclick="startQuiz('char-to-meaning')">
-              <span class="qicon">✏️</span>
-              <div><div>Quick Quiz</div><div class="quick-btn-desc">Test your knowledge</div></div>
+            <button class="quick-btn" onclick="showView('patterns')">
+              <span class="qicon">🧩</span>
+              <div><div>Patterns</div><div class="quick-btn-desc">The sentence shapes you know</div></div>
             </button>
             <button class="quick-btn" onclick="showView('sentences')">
               <span class="qicon">💬</span>
@@ -1628,6 +1757,15 @@ box-shadow: 0 12px 40px var(--shadow-md);
       </div>
     </div>
 
+    <!-- PATTERNS -->
+    <div class="view" id="view-patterns">
+      <div class="les-intro">
+        <h2>Patterns</h2>
+        <p>Roughly a quarter of what your lessons taught you is not vocabulary at all — it is sentence shapes built from words you already have. They are the most useful thing here for actually speaking, and they do not belong on any HSK level, so they live on their own.</p>
+      </div>
+      <div id="patternsBody"></div>
+    </div>
+
     <!-- VOCABULARY -->
     <div class="view" id="view-vocabulary">
       <div class="vocab-controls">
@@ -1636,6 +1774,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
           <option value="all">All Lessons</option>
         </select>
         <select class="filter-select" id="vocabGroup" onchange="setVocabGroupBy(this.value)">
+          <option value="level">Group by HSK level</option>
           <option value="type">Group by type</option>
           <option value="lesson">Group by lesson</option>
           <option value="none">No grouping</option>
@@ -1788,8 +1927,8 @@ box-shadow: 0 12px 40px var(--shadow-md);
       <!-- HOME / MAP -->
       <div id="les-home">
         <div class="les-intro">
-          <h2>Your Learning Path</h2>
-          <p>A guided, step-by-step walk through your lesson material. Finish a step's quiz (70%+) to complete it and unlock the next. Your progress is saved in this browser.</p>
+          <h2>Your Words by Level</h2>
+          <p>Everything you have met, sorted by HSK level and grouped by topic inside each one — so the shape of the list is the language, not the order your lessons happened to come in. Nothing is locked. A step is ticked off when you pass its quiz at 70%, or when every word in it is already in your learned pile.</p>
           <div class="les-progress-row">
             <div class="les-progress-track"><div class="les-progress-done" id="lesProgressDone"></div></div>
             <span class="les-progress-label" id="lesProgressLabel">0 of 0 steps complete</span>
@@ -2946,6 +3085,177 @@ function seedLessons() {
   });
 }
 
+// ─────────────────────────────────────────────
+// HSK LEVELS — the spine everything else hangs off
+// ─────────────────────────────────────────────
+
+// Every word in the corpus, tagged against HSK 2.0 levels 1-6. Words I could not
+// place confidently are not guessed at — they go to PATTERN_GROUPS (constructions
+// built from words you already know), HSK_NAMES (proper nouns, worth recognising
+// but not drilling) or HSK_OWN (vocabulary from your own lessons that no HSK list
+// covers). That way the level counts on the Today page stay honest.
+const HSK_WORDS = {
+  1: `
+    一 一点儿 三 上 下 下午 下雨 不 东西 买 了 二 人 什么 今天 他 你 做 再见 冷 前 医院 去 叫 吃 吃饭 同学 后 吗 呢 和 哪 哪儿 商店 喂 喜欢 喝
+    在 多 多少 大 天气 太 女儿 她 好 妈妈 学 学习 学校 学生 家 小 少 工作 开 很 怎么 想 我 我们 打 早 明天 星期 是 月 有 朋友 来 桌 桌子 水果 没
+    没有 漂亮 点 热 爸爸 狗 现在 电影 的 看 睡觉 老师 能 苹果 茶 说 请 读 谁 车 这 这儿 那 那个 那儿 都 里 雨 飞机 饭 高兴
+  `,
+  2: `
+    一下 一起 上学 上班 上课 下课 为什么 也 事情 从 他们 休息 但是 便宜 再 冰 准备 别 到 北 去年 可以 可能 吧 告诉 咖啡 唱歌 因为 城 大学 大家 妹妹
+    妻子 孩子 完 对 小时 就 州 已经 开始 开车 得 忙 快 怕 您 慢 所以 手机 才 打篮球 找 放学 教室 旅游 时间 晚上 最 有意思 服务员 机场 正在 每天 比
+    活 游泳 火车 玩 生日 着 知道 离 穿 笑 第一 等 累 给 考试 肉 花 虽然 要 觉得 让 课 贵 走 起床 足球 路 身体 运动 近 还 远 送 问 问题 队 非常
+    风 高 鱼
+  `,
+  3: `
+    一样 下个 东 中文 今年 以前 侄子 做作业 公园 关于 其他 其实 冬天 刚才 别的 刷牙 半 又 发现 变化 只 周末 啊 回家 团队 国家 在家 地 地图 地方 城市
+    好人 好玩 如果 安静 带 常常 年级 年轻人 开学 开心 当然 想一想 打扫 打算 担心 接 放假 放心 故事 数学 春天 是的 晚饭 更 更多 最近 有人 有时候 有用 段
+    比赛 比较 洗脚 洗脸 烟 照相机 熊猫 爱好 班 甜 痛 看电视 着急 礼物 秋天 空调 第一次 第八 结束 缺 耳朵 聊天 聚餐 聪明 脚 自己 舒服 薄 蛋糕 西 记得
+    赢 跟 路上 过 过生日 还是 重要 铁 锻炼 队友 附近 难 需要 饭馆 香蕉 马 骑 骑马
+  `,
+  4: `
+    下个星期 下班时间 严重 买点 但 值得 停 像 公立 公里 共同 出发 出差 加油站 危险 压力 厚 可是 吃药 听说 喝酒 堵车 复习 复杂 外套 安全 安排 对话 小镇
+    广告 开玩笑 感觉 拍照 挑食 放松 新车 旅行 无聊 春假 普通 晴天 暖和 服务 机票 棒球 死 浪费 海滩 海边 游客 滑冰 热闹 熟悉 电动汽车 电动车 电视剧 电车
+    白天 盐 私立 紧张 菜市场 表演 计划 讨厌 训练营 谈恋爱 赚钱 轻松 通过 重新 院子 露营
+  `,
+  5: `
+    充电 农村 决赛 升降 受伤 咬 地缘 庆祝 恢复 成人 投篮 拍 摔倒 摩托车 政治 期待 欧洲 汽油 浮潜 烦躁不安 物理 白葡萄酒 短剧 移民 竹子 精力 老板 背 赛季
+    通常 醋 镜头 青少年 预测 香槟酒 骂 黑白电视
+  `,
+  6: `
+    双胞胎 对抗 气压 装备 非法 魔鬼
+  `,
+};
+
+const HSK_NAMES = `
+    AI 一加仑 东正教 中国 人工智能 佛罗里达 保加利亚 修道院 共产党 共和党 共济会 冬奥会 凤凰 加州 北京 印度 参议员 台湾 圣诞节 复活节 夏威夷 奥利奥 奥运会
+    广西 张雪 德国 德州 慕尼黑 成都 拜登 新年 日本 春晚 民主党 波士顿 洛杉矶 爱国者 瑞丽 纽约 罗德岛 美元 美国 美国人 美洲 英里 超级碗 迈阿密 马其顿
+    马萨诸塞州 麦当劳
+`;
+
+const HSK_OWN = `
+    三胞胎 倒滑 冰球 凉拌菜 去中国 坐火车 坐飞机 外卖 奶茶 安 小动作 小费 崴 拍照片 机车 橙子 独狼 猴子 竹笋 背疼 背痛 胶卷 菠菜 补铁 西蓝花 试训 贫血
+    野猪
+`;
+
+// Each entry is a shape, not a dictionary entry: the words below are the examples
+// of it that your own lessons happen to contain.
+const PATTERN_GROUPS = [
+  ['太…了 (excessive)', `
+    太多 太快了 太精彩
+  `],
+  ['很 + adjective', `
+    很久 很厚 很多 很大 很小 很少 很忙 很慢 很晚 很远 路远 马慢
+  `],
+  ['有(一)点 + adjective', `
+    有点 有一点 有点儿 有点累
+  `],
+  ['了 (completed / changed)', `
+    买了 住了 到了 去了 吃了 喝了 多了 想了 来了 活着 看了 笑了 累了 赢了 钓了 吃了饭 喝酒了 好了吗 开始了 放假了 有钱了
+  `],
+  ['V + 不 + result (can\'t)', `
+    不可 不能 吃不完 听不懂 打不开 吃不完了
+  `],
+  ['V + 得 + result (manner)', `
+    开得 得喝 穿得 买得起
+  `],
+  ['越来越 (more and more)', `
+    越来越
+  `],
+  ['在 + V (right now)', `
+    在去 在看 在读 在下雨 在睡觉
+  `],
+  ['不 / 没 (negation)', `
+    不好 不常 不怕 不用 不要 不贵 不远 还没 很久没
+  `],
+  ['的时候 / 之前 / 以后 (time frames)', `
+    之前 以后 下课后 小时候 的时候 过一会儿
+  `],
+  ['对…来说 (as far as … goes)', `
+    来说
+  `],
+  ['Measure words', `
+    一个 一些 一件 一列 一家 一杯 一辆 一遍 三个 两个 两场 两张 五个 六个 几个 本书 一个半 一个多 一对一 八十个 十多个 另一个
+  `],
+  ['Numbers & amounts', `
+    一年 一次 一点 三岁 三年 半个 四十 一百多 三分钟 五百多 五美元 几分钟 十分钟 多少度 多少钱 二十一岁 四百美元
+  `],
+  ['Clock times', `
+    七点 两点 八点 六点 几点 十点 一点多 十二点
+  `],
+  ['Question words', `
+    几天 哪个 有事吗 什么时候 多长时间
+  `],
+  ['Possessives & people-plus', `
+    他家 你们 你家 你的 她们 她的 我会 我家 我的 最小 一家人 同学们 大女儿 小女儿 朋友家 爸爸妈妈
+  `],
+  ['Set phrases', `
+    会去 你好 再次 再说 加油 去过 听到 回到 好好 开慢 快要 想去 想要 早点 看到 要钱 请问 走到 还有 还要 进去 变化很大 好好学习 重在参与
+  `],
+];
+
+// char -> what kind of thing it is. Built once; first tag wins, so a word that
+// is a real HSK entry is never demoted to a pattern example.
+const HSK_TAG = {};
+(function buildHskTags() {
+  const put = (w, tag) => { if (w && !HSK_TAG[w]) HSK_TAG[w] = tag; };
+  const each = (src, fn) => String(src).split(/\s+/).filter(Boolean).forEach(fn);
+  for (let lv = 1; lv <= 6; lv++) each(HSK_WORDS[lv], w => put(w, { kind: 'hsk', level: lv }));
+  each(HSK_NAMES, w => put(w, { kind: 'name' }));
+  each(HSK_OWN, w => put(w, { kind: 'own' }));
+  PATTERN_GROUPS.forEach(([label, ws]) => each(ws, w => put(w, { kind: 'pattern', label })));
+})();
+
+function hskTag(char) { return HSK_TAG[char] || { kind: 'untagged' }; }
+
+// How many words each HSK level adds, for the "X of 150" reading on Today.
+const HSK_SIZES = { 1: 150, 2: 150, 3: 300, 4: 600, 5: 1300, 6: 2500 };
+
+// The tracks the material is organised into. HSK levels come first because they
+// are the yardstick that answers "where am I"; the last two hold the words no
+// HSK list covers, so they are shown but never gate anything.
+const TRACKS = [
+  { key: 'hsk1', label: 'HSK 1', sub: 'Everyday basics',           kind: 'hsk', level: 1 },
+  { key: 'hsk2', label: 'HSK 2', sub: 'Getting around, small talk', kind: 'hsk', level: 2 },
+  { key: 'hsk3', label: 'HSK 3', sub: 'Daily life in detail',      kind: 'hsk', level: 3 },
+  { key: 'hsk4', label: 'HSK 4', sub: 'Opinions and abstractions', kind: 'hsk', level: 4 },
+  { key: 'hsk5', label: 'HSK 5', sub: 'Formal and written register', kind: 'hsk', level: 5 },
+  { key: 'hsk6', label: 'HSK 6', sub: 'Advanced vocabulary',       kind: 'hsk', level: 6 },
+  { key: 'own',  label: 'Your own words', sub: 'Skating, photography, food, health — off every syllabus', kind: 'own' },
+  { key: 'name', label: 'Names & places', sub: 'Worth recognising, not worth drilling', kind: 'name' },
+];
+
+const TRACK_BY_KEY = {};
+TRACKS.forEach(t => { TRACK_BY_KEY[t.key] = t; });
+
+// Pseudo-lesson prefix understood by getAllVocab, e.g. "__trk:hsk2__".
+const TRK_FILTER = '__trk:';
+const trackFilter = key => `${TRK_FILTER}${key}__`;
+
+function inTrack(track, char) {
+  const tag = hskTag(char);
+  if (track.kind === 'hsk') return tag.kind === 'hsk' && tag.level === track.level;
+  return tag.kind === track.kind;
+}
+
+// The corpus repeats words across lessons (1,249 rows, 678 distinct words), so
+// anything counting or drilling by level has to go through here first or the
+// numbers double up.
+function uniqueVocab(pool) {
+  const seen = new Set(), out = [];
+  pool.forEach(v => {
+    if (!v.char || seen.has(v.char)) return;
+    seen.add(v.char);
+    out.push(v);
+  });
+  return out;
+}
+
+function trackVocab(key) {
+  const track = TRACK_BY_KEY[key];
+  if (!track) return [];
+  return uniqueVocab(getAllVocab('all')).filter(v => inTrack(track, v.char));
+}
+
 function loadState() {
   try {
     const saved = localStorage.getItem('mandarinHub_v4');
@@ -3026,6 +3336,10 @@ function getAllVocab(lessonFilter = 'all') {
   // FB_FILTER is a pseudo-lesson, so every vocab consumer — flashcards, quiz,
   // the vocabulary grid — can study the book without knowing it exists.
   if (lessonFilter === FB_FILTER) return fbCards.slice();
+  // Same trick for levels: "__trk:hsk2__" lets flashcards and the quiz drill a
+  // single HSK level without either of them learning what a level is.
+  if (typeof lessonFilter === 'string' && lessonFilter.startsWith(TRK_FILTER))
+    return trackVocab(lessonFilter.slice(TRK_FILTER.length, -2));
   return Object.values(state.vocab).filter(v =>
     lessonFilter === 'all' || v.lessonId === lessonFilter
   );
@@ -3042,15 +3356,16 @@ function getAllSentences(lessonFilter = 'all') {
 // ─────────────────────────────────────────────
 
 const VIEW_META = {
-  dashboard: { title: 'Dashboard', sub: 'Overview of your Mandarin studies' },
-  learn: { title: 'Learn Path', sub: 'A guided, step-by-step path through your lessons' },
-  vocabulary: { title: 'Vocabulary', sub: 'Browse all words from your lessons' },
+  dashboard: { title: 'Today', sub: 'Where you are, and one thing to do' },
+  learn: { title: 'Levels', sub: 'Your words by HSK level, grouped by topic' },
+  patterns: { title: 'Patterns', sub: 'The sentence shapes behind your vocabulary' },
+  vocabulary: { title: 'All Words', sub: 'Every word you have met, however you want it sorted' },
   flashcards: { title: 'Flashcards', sub: 'Practice character recall with flip cards' },
   flashcardbook: { title: 'Flashcard Book', sub: 'Words you set aside to learn' },
   quiz: { title: 'Quiz', sub: 'Test your vocabulary knowledge' },
   sentences: { title: 'Sentences & Dialogues', sub: 'Review lesson sentences word by word' },
   immersion: { title: 'Immersion Work', sub: 'Films, series and podcasts to work through' },
-  lessons: { title: 'Lessons', sub: 'Manage and import lesson content' },
+  lessons: { title: 'Lesson Archive', sub: 'Every lesson, and where new ones come in' },
 };
 
 // Views are swapped in place rather than loaded, so without this the browser
@@ -3091,7 +3406,8 @@ function showView(name, opts = {}) {
   document.getElementById('topbarTitle').textContent = meta.title;
   document.getElementById('topbarSub').textContent = meta.sub;
   if (name === 'dashboard') renderDashboard();
-  if (name === 'learn') lesEnter();
+  if (name === 'learn') lesEnter(opts.target);
+  if (name === 'patterns') renderPatterns();
   if (name === 'vocabulary') renderVocab();
   populateLessonSelects();
   if (name === 'flashcards') initFlashcards(opts.target);
@@ -3133,21 +3449,30 @@ function closeSidebar() { document.body.classList.remove('sidebar-open'); }
 // ─────────────────────────────────────────────
 
 function renderDashboard() {
-  // Honor the "My Lessons" sidebar selector so it visibly filters the dashboard.
-  const filter = state.activeLesson || 'all';
-  const allVocab = getAllVocab(filter);
-  const allSentences = getAllSentences(filter);
-  const lessonCount = state.activeLesson ? 1 : Object.keys(state.lessons).length;
+  // The snapshot is deliberately corpus-wide. It answers "where am I in
+  // Mandarin", which is not a question about any one lesson — so unlike the
+  // panels below it, the sidebar's lesson selector does not narrow it.
+  lesBuild();
+
+  const met = uniqueVocab(getAllVocab('all')).filter(v => v.char);
+  const learned = met.filter(v => fcLearned.has(fcKey(v))).length;
+  const working = lesWorkingTrack();
+  const workingStats = lesTrackStats(working.key);
 
   document.getElementById('statsGrid').innerHTML = `
-    <div class="stat-card"><div class="stat-num">${lessonCount}</div><div class="stat-label">Lessons Loaded</div></div>
-    <div class="stat-card"><div class="stat-num">${allVocab.length}</div><div class="stat-label">Vocabulary Words</div></div>
-    <div class="stat-card"><div class="stat-num">${allSentences.filter(s=>s.type==='dialogue').length}</div><div class="stat-label">Dialogue Lines</div></div>
-    <div class="stat-card"><div class="stat-num">${allSentences.filter(s=>s.type==='question').length}</div><div class="stat-label">Practice Questions</div></div>
+    <div class="stat-card"><div class="stat-num">${esc(working.label.replace('HSK ', ''))}</div><div class="stat-label">HSK level you're working in</div></div>
+    <div class="stat-card"><div class="stat-num">${met.length}</div><div class="stat-label">Distinct words met</div></div>
+    <div class="stat-card"><div class="stat-num">${learned}</div><div class="stat-label">Marked learned</div></div>
+    <div class="stat-card"><div class="stat-num">${Object.keys(state.lessons).length}</div><div class="stat-label">Lessons in the archive</div></div>
   `;
 
-  // "Recent" = the selected lesson's words, or (when viewing all) the newest lesson's.
-  let recentPool = allVocab;
+  renderSnapshot(working, workingStats, met, learned);
+  renderPickUp(working, workingStats);
+
+  // "Recent" = the selected lesson's words, or (when viewing all) the newest
+  // lesson's. This panel is the one place on Today that still honours the
+  // sidebar's lesson selector, because it is about the material, not about you.
+  let recentPool = getAllVocab(state.activeLesson || 'all');
   if (!state.activeLesson) {
     const newest = Object.values(state.lessons)
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
@@ -3160,6 +3485,130 @@ function renderDashboard() {
       <span class="mini-pinyin">${v.pinyin}</span>
     </div>
   `).join('');
+}
+
+// An honest read of where the studying actually stands. The numbers are all
+// derived — words you have met, against the published size of each HSK level,
+// against what you have marked learned. Nothing here is a streak or a target,
+// because a counter that resets when life gets busy is worse than no counter.
+function renderSnapshot(working, workingStats, met, learned) {
+  const el = document.getElementById('snapshotBody');
+  if (!el) return;
+
+  const hsk = TRACKS.filter(t => t.kind === 'hsk');
+  const covered = lv => lesTrackStats(`hsk${lv}`).words;
+  const solid = hsk.filter(t => {
+    const st = lesTrackStats(t.key);
+    return st.words && st.wordsDone / st.words >= 0.7;
+  });
+
+  // One plain sentence, built from the same numbers as the bars below it.
+  let verdict;
+  if (!met.length) {
+    verdict = `Nothing imported yet — add a lesson in the Lesson Archive and this fills in.`;
+  } else if (!learned) {
+    const reach = [...hsk].reverse().find(t => lesTrackStats(t.key).words >= 10);
+    verdict = `Your lessons have put <strong>${met.length} distinct words</strong> in front of you, reaching as far as <strong>${reach ? reach.label : working.label}</strong> — but nothing is marked learned yet, so every bar below sits at zero. That is a gap in the record, not in your Mandarin. Open <strong>Levels</strong> and hit <strong>“I know these”</strong> on the levels you already have; it takes a few clicks and everything on this page starts telling you the truth.`;
+  } else {
+    const deepest = [...hsk].reverse().find(t => lesTrackStats(t.key).words >= 10);
+    verdict = `You have met <strong>${met.length} distinct words</strong> and marked <strong>${learned}</strong> of them learned.`
+      + (solid.length ? ` You are solid through <strong>${solid[solid.length - 1].label}</strong>.` : '')
+      + ` Your material currently reaches into <strong>${deepest ? deepest.label : working.label}</strong>, and the level you are working in is <strong>${working.label}</strong>.`;
+  }
+
+  const rows = TRACKS.map(t => {
+    const st = lesTrackStats(t.key);
+    if (!st.words) return '';
+    const pct = Math.round((st.wordsDone / st.words) * 100);
+    const scale = t.kind === 'hsk'
+      ? `${st.words} / ${HSK_SIZES[t.level]} of the level`
+      : `${st.words} word${st.words === 1 ? '' : 's'}`;
+    return `
+      <div class="snap-row ${t.key === working.key ? 'current' : ''}" onclick="showView('learn')" role="link" tabindex="0"
+           onkeydown="if(event.key==='Enter'){showView('learn')}">
+        <div class="snap-label">${esc(t.label)}${t.key === working.key ? '<span class="snap-now">now</span>' : ''}</div>
+        <div class="snap-track"><div class="snap-fill" style="width:${pct}%"></div></div>
+        <div class="snap-num">${st.wordsDone}/${st.words}</div>
+        <div class="snap-scale">${scale}</div>
+      </div>`;
+  }).join('');
+
+  el.innerHTML = `<p class="snap-verdict">${verdict}</p><div class="snap-rows">${rows}</div>`;
+}
+
+// Exactly one suggestion, and it has to be small enough to actually do on a
+// weeknight. Post-travel this is a maintenance habit, not a course.
+function renderPickUp(working, workingStats) {
+  const el = document.getElementById('pickUpBody');
+  if (!el) return;
+
+  const stepIdx = lesNextStepIndex(working.key);
+  const step = stepIdx >= 0 ? lesData[stepIdx] : null;
+
+  if (!step) {
+    el.innerHTML = `
+      <p class="pick-lead">Every step in your material is ticked off. Keep it warm with a mixed drill, or add a new lesson.</p>
+      <div class="pick-actions">
+        <button class="btn btn-primary" onclick="showView('flashcards')">🃏 Mixed flashcard drill</button>
+        <button class="btn btn-ghost" onclick="showView('lessons')">📋 Add a lesson</button>
+      </div>`;
+    return;
+  }
+
+  const left = step.cards.filter(c => !fcLearned.has(`${c.front}|${c.back}`)).length;
+  const bookBtn = fbCards.length
+    ? `<button class="btn btn-ghost" onclick="fbStudy()">📕 Your ${fbCards.length} set-aside card${fbCards.length === 1 ? '' : 's'}</button>`
+    : '';
+
+  el.innerHTML = `
+    <p class="pick-lead">Next up in <strong>${esc(working.label)}</strong>: <strong>${esc(step.title)}</strong> — ${left || step.cards.length} word${(left || step.cards.length) === 1 ? '' : 's'}, about ten minutes.</p>
+    <div class="pick-chars">${esc(step.sub)}</div>
+    <div class="pick-actions">
+      <button class="btn btn-primary" onclick="lesGotoStep('${esc(step.id)}')">Start this step →</button>
+      <button class="btn btn-ghost" onclick="lesDrillTrack('${working.key}')">🃏 Drill all of ${esc(working.label)}</button>
+      ${bookBtn}
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+// PATTERNS
+// ─────────────────────────────────────────────
+
+// Each group is a shape; the chips under it are the examples of that shape your
+// own lessons happen to contain, so they carry real pinyin and meanings pulled
+// from the corpus rather than invented ones.
+function renderPatterns() {
+  const el = document.getElementById('patternsBody');
+  if (!el) return;
+
+  const byChar = {};
+  uniqueVocab(getAllVocab('all')).forEach(v => { byChar[v.char] = v; });
+
+  const html = PATTERN_GROUPS.map(([label, ws]) => {
+    const words = String(ws).split(/\s+/).filter(Boolean)
+      .map(w => byChar[w]).filter(Boolean)
+      // A word that turned out to be a real HSK entry is taught on its level,
+      // not here, so it is not repeated as an example of a shape.
+      .filter(v => hskTag(v.char).kind === 'pattern');
+    if (!words.length) return '';
+    const chips = words.map(v => `
+      <div class="word-chip" onclick="speakChinese('${esc(v.char)}',event)" title="Click to hear">
+        ${fbAddBtn(v.char, v.pinyin, v.meaning, v.lessonId, 'wc-fb-btn')}
+        <span class="wc-char">${v.char}</span>
+        <span class="wc-pinyin">${esc(v.pinyin)}</span>
+        <span class="wc-meaning">${esc(v.meaning)}</span>
+      </div>`).join('');
+    return `
+      <section class="imm-group">
+        <div class="imm-group-head">
+          ${esc(label)}
+          <span class="imm-group-count">${words.length} example${words.length === 1 ? '' : 's'}</span>
+        </div>
+        <div class="sentence-words show-meanings">${chips}</div>
+      </section>`;
+  }).join('');
+
+  el.innerHTML = html || `<div class="empty-state"><div class="es-icon">🧩</div><h3>No patterns yet</h3><p>Import a lesson and the constructions in it show up here.</p></div>`;
 }
 
 // ─────────────────────────────────────────────
@@ -3229,14 +3678,25 @@ function wordType(v) {
   return 'other';
 }
 
+// A small level marker on every word card, so the level reading is not only on
+// the Today page — you see it on the word itself wherever you meet it.
+function levelBadge(char) {
+  const tag = hskTag(char);
+  if (tag.kind === 'hsk') return `<span class="lvl-badge" title="HSK ${tag.level}">${tag.level}</span>`;
+  if (tag.kind === 'own') return `<span class="lvl-badge lvl-badge-own" title="Your own vocabulary — not on any HSK list">★</span>`;
+  if (tag.kind === 'name') return `<span class="lvl-badge lvl-badge-soft" title="Name or place">文</span>`;
+  if (tag.kind === 'pattern') return `<span class="lvl-badge lvl-badge-soft" title="Part of a pattern: ${esc(tag.label)}">🧩</span>`;
+  return '';
+}
+
 const VOCAB_GROUP_KEY = 'mandarinHub_vocabGroupBy';
-let vocabGroupBy = 'type';
+let vocabGroupBy = 'level';
 let vocabOpenGroups = new Set();   // which sections are expanded
 
 function loadVocabGroupBy() {
   try {
     const v = localStorage.getItem(VOCAB_GROUP_KEY);
-    if (v === 'type' || v === 'lesson' || v === 'none') vocabGroupBy = v;
+    if (['level', 'type', 'lesson', 'none'].includes(v)) vocabGroupBy = v;
   } catch(e) {}
 }
 
@@ -3288,6 +3748,7 @@ function renderVocab() {
   const cardHtml = v => `
     <div class="vocab-card" onclick="openFlashcardFor('${esc(v.char)}','${esc(v.pinyin)}','${esc(v.lessonId)}',event)"${tipAttrs(v.char, v.pinyin, v.meaning, showMeanings)}>
       ${fbAddBtn(v.char, v.pinyin, v.meaning, v.lessonId)}
+      ${levelBadge(v.char)}
       <div class="vocab-char fc-speak" onclick="speakChinese('${esc(v.char)}',event)" title="Tap to hear">${v.char}</div>
       <div class="vocab-pinyin">${v.pinyin}</div>
       ${showMeanings ? `<div class="vocab-meaning">${v.meaning}</div>` : ''}
@@ -3302,7 +3763,24 @@ function renderVocab() {
 
   // Build the sections, in a fixed order so the page does not reshuffle.
   let groups;
-  if (vocabGroupBy === 'type') {
+  if (vocabGroupBy === 'level') {
+    const by = new Map(TRACKS.map(t => [t.key, []]));
+    by.set('pattern', []);
+    // A level belongs to the word, not to the lesson it turned up in, so the
+    // same word repeated across four lessons is noise here — and counting it
+    // four times would contradict the figures on Today and Levels. The lesson
+    // and type groupings keep every row, where the repeats do mean something.
+    uniqueVocab(vocab).forEach(v => {
+      const tag = hskTag(v.char);
+      const key = tag.kind === 'hsk' ? `hsk${tag.level}`
+        : (tag.kind === 'name' || tag.kind === 'own') ? tag.kind : 'pattern';
+      (by.get(key) || by.get('pattern')).push(v);
+    });
+    groups = [
+      ...TRACKS.map(t => ({ key: t.key, label: `${t.label} — ${t.sub}`, items: by.get(t.key) })),
+      { key: 'pattern', label: 'Patterns — sentence shapes, not single words', items: by.get('pattern') },
+    ].filter(g => g.items.length);
+  } else if (vocabGroupBy === 'type') {
     const by = new Map(WORD_TYPES.map(([k]) => [k, []]));
     vocab.forEach(v => by.get(wordType(v)).push(v));
     groups = WORD_TYPES
@@ -4468,15 +4946,25 @@ function populateLessonSelects() {
     : '';
   const withBook = new Set(['fcLesson', 'quizLesson', 'vocabLesson']);
 
+  // Levels are offered wherever you can drill, so "quiz me on HSK 3" is one
+  // click from the Levels page and from the filter itself.
+  const levelOpts = TRACKS.map(t => {
+    const n = trackVocab(t.key).length;
+    return n ? `<option value="${trackFilter(t.key)}">${t.label} (${n})</option>` : '';
+  }).join('');
+  const levelGroup = levelOpts ? `<optgroup label="By level">${levelOpts}</optgroup>` : '';
+
   ['vocabLesson','fcLesson','quizLesson','sentenceLesson'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     // Keep whatever was selected — this runs on every view change, and
     // rebuilding the options used to silently reset the filter to "all".
     const prev = el.value;
+    // Sentences are lesson material, so a level filter would mean nothing there.
     el.innerHTML = `<option value="all">All Lessons</option>`
       + (withBook.has(id) ? bookOpt : '')
-      + lessonOpts;
+      + (id === 'sentenceLesson' ? '' : levelGroup)
+      + `<optgroup label="By lesson">${lessonOpts}</optgroup>`;
     if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
   });
 }
@@ -4563,84 +5051,198 @@ async function lesLoadManifest() {
 }
 
 // Teacher lessons in a stable order (by date, then id) so step ids never shift.
-function lesOrderedLessons() {
-  return Object.values(state.lessons).sort((a, b) =>
-    (a.date || a.id || '').localeCompare(b.date || b.id || '') ||
-    (a.id || '').localeCompare(b.id || '')
-  );
-}
-
-// Build the guided steps from the learner's real vocabulary.
+// Build the steps from HSK level first, topic second.
+//
+// This used to walk the lessons in date order and chop each one into decks of
+// eight, which made "step 1" whatever your teacher happened to cover first in
+// February and left ~157 steps stretching ahead of you. Ordering by level and
+// grouping by topic inside it means the path reflects the language rather than
+// the calendar, and a step is a coherent set of words — the HSK 2 verbs, the
+// HSK 3 time words — instead of an arbitrary slice.
 function lesBuild() {
   lesData = [];
-  lesOrderedLessons().forEach(lesson => {
-    const lid = lesson.id;
-    const vocab = getAllVocab(lid).filter(v => v.char && v.meaning);
-    if (!vocab.length) return;
-    const unit = lesson.title || lid;
-    const unitSub = lesson.subtitle || '';
-    const decks = Math.ceil(vocab.length / LES_DECK);
-    for (let d = 0; d < decks; d++) {
-      const start = d * LES_DECK;
-      const slice = vocab.slice(start, start + LES_DECK);
-      lesData.push({
-        id: `gl_${lid}_${d}`,              // stable completion key — never reorder
-        lessonId: lid,
-        unit, unitSub,
-        title: decks > 1 ? `Part ${d + 1} of ${decks}` : 'Vocabulary',
-        sub: `Words ${start + 1}–${start + slice.length}`,
-        cards: slice.map(v => ({
-          front: v.char, back: v.pinyin, eng: v.meaning,
-          answer: v.meaning, audio: v.char,
-        })),
-      });
-    }
+  const pool = uniqueVocab(getAllVocab('all')).filter(v => v.char && v.meaning);
+
+  TRACKS.forEach(track => {
+    const words = pool.filter(v => inTrack(track, v.char));
+    if (!words.length) return;
+
+    const byType = new Map();
+    words.forEach(v => {
+      const t = wordType(v);
+      if (!byType.has(t)) byType.set(t, []);
+      byType.get(t).push(v);
+    });
+
+    // WORD_TYPES order, so topics read the same way everywhere in the app.
+    WORD_TYPES.forEach(([type, typeLabel]) => {
+      const group = byType.get(type);
+      if (!group || !group.length) return;
+      const chunks = Math.ceil(group.length / LES_DECK);
+      for (let c = 0; c < chunks; c++) {
+        const slice = group.slice(c * LES_DECK, (c + 1) * LES_DECK);
+        lesData.push({
+          id: `tr_${track.key}_${type}_${c}`,   // stable completion key
+          trackKey: track.key,
+          unit: track.label,
+          unitSub: track.sub,
+          title: typeLabel + (chunks > 1 ? ` · ${c + 1} of ${chunks}` : ''),
+          sub: slice.map(v => v.char).join('  '),
+          cards: slice.map(v => ({
+            front: v.char, back: v.pinyin, eng: v.meaning,
+            answer: v.meaning, audio: v.char,
+          })),
+        });
+      }
+    });
   });
   return lesData;
 }
 
-function lesUnlocked(i) {
-  if (i <= 0) return true;
-  return lesDone.has(lesData[i - 1].id);
+// A step counts as done once its quiz is passed, but also once every word in it
+// is already in the learned pile — otherwise the levels would read as 0% for
+// someone who has been drilling flashcards here for months.
+function lesStepDone(s) {
+  if (lesDone.has(s.id)) return true;
+  return s.cards.length > 0 && s.cards.every(c => fcLearned.has(`${c.front}|${c.back}`));
 }
 
-// Entry point when the Learn Path view is shown.
-function lesEnter() {
+// Nothing is locked. The old path gated every step behind the previous one's
+// quiz, which suits a beginner working forward through a course; it is no use to
+// someone coming back after a trip who needs to see where they stand. The order
+// of the tracks carries the progression, and Today points at the next step.
+function lesUnlocked() { return true; }
+
+function lesTrackStats(key) {
+  const steps = lesData.filter(s => s.trackKey === key);
+  const done = steps.filter(lesStepDone).length;
+  const words = steps.reduce((n, s) => n + s.cards.length, 0);
+  const wordsDone = steps.reduce(
+    (n, s) => n + s.cards.filter(c => fcLearned.has(`${c.front}|${c.back}`)).length, 0);
+  return { steps: steps.length, done, words, wordsDone };
+}
+
+// The level you are actually working in: the first HSK track you have met but
+// not yet finished. Used by Today for its headline and its suggestion.
+function lesWorkingTrack() {
+  const hsk = TRACKS.filter(t => t.kind === 'hsk');
+  for (const t of hsk) {
+    const st = lesTrackStats(t.key);
+    if (st.words && st.done < st.steps) return t;
+  }
+  return hsk.find(t => lesTrackStats(t.key).words) || hsk[0];
+}
+
+// First unfinished step in a track, for the "pick up here" button.
+function lesNextStepIndex(trackKey) {
+  const i = lesData.findIndex(s => s.trackKey === trackKey && !lesStepDone(s));
+  return i >= 0 ? i : lesData.findIndex(s => s.trackKey === trackKey);
+}
+
+// Entry point when the Levels view is shown. `target` may name a step to open
+// straight away, which is how Today hands off to it.
+function lesEnter(target) {
   lesBuild();
   lesCloseLesson();   // always land on the map
+  if (target && target.step) {
+    const i = lesData.findIndex(s => s.id === target.step);
+    if (i >= 0) lesOpen(i);
+  }
+}
+
+function lesGotoStep(stepId) {
+  showView('learn', { target: { step: stepId } });
+}
+
+function lesDrillTrack(key) {
+  const sel = document.getElementById('fcLesson');
+  if (sel) sel.value = trackFilter(key);
+  showView('flashcards');
+}
+
+// Calibration, which is the thing that actually answers "where am I".
+//
+// All the level reading is derived from the learned pile, so on a fresh browser
+// every bar sits at zero however long you have been studying — which under-reads
+// you badly and makes the whole page useless. Rather than guess on your behalf,
+// this lets you claim a level you already have in three clicks, and take it back
+// the same way.
+function lesMarkTrackLearned(key, event) {
+  if (event) event.stopPropagation();
+  const track = TRACK_BY_KEY[key];
+  const words = trackVocab(key);
+  if (!track || !words.length) return;
+  const unknown = words.filter(v => !fcLearned.has(fcKey(v)));
+
+  if (!unknown.length) {
+    if (!confirm(`All ${words.length} of your ${track.label} words are already marked learned.\n\nUnmark them?`)) return;
+    words.forEach(v => fcLearned.delete(fcKey(v)));
+  } else {
+    if (!confirm(`Mark all ${unknown.length} remaining ${track.label} word${unknown.length === 1 ? '' : 's'} as learned?\n\nUse this to tell the app what you already know, so the levels read honestly. You can undo it from the same button.`)) return;
+    unknown.forEach(v => fcLearned.add(fcKey(v)));
+  }
+  saveFcLearned();
+  lesBuild();
+  lesRenderMap();
+}
+
+function lesQuizTrack(key) {
+  const sel = document.getElementById('quizLesson');
+  if (sel) sel.value = trackFilter(key);
+  showView('quiz');
+  resetQuiz();
 }
 
 function lesRenderMap() {
   const map = document.getElementById('les-map');
-  const doneCount = lesData.filter(s => lesDone.has(s.id)).length;
+  const doneCount = lesData.filter(lesStepDone).length;
   const total = lesData.length;
   document.getElementById('lesProgressDone').style.width = total ? `${(doneCount / total) * 100}%` : '0%';
   document.getElementById('lesProgressLabel').textContent = `${doneCount} of ${total} steps complete`;
 
   if (!total) {
-    map.innerHTML = `<div class="empty-state"><div class="es-icon">🎓</div><h3>No lessons yet</h3><p>Import a lesson on the Lessons page, then your guided path appears here.</p></div>`;
+    map.innerHTML = `<div class="empty-state"><div class="es-icon">🎓</div><h3>No words yet</h3><p>Import a lesson in the Lesson Archive, then your levels appear here.</p></div>`;
     return;
   }
 
-  let html = '', lastUnit = null;
-  lesData.forEach((s, i) => {
-    if (s.unit !== lastUnit) {
-      html += `<div class="les-unit-head">${s.unit}${s.unitSub ? `<span class="les-unit-sub">${s.unitSub}</span>` : ''}</div>`;
-      lastUnit = s.unit;
-    }
-    const done = lesDone.has(s.id);
-    const open = lesUnlocked(i);
-    const cls = done ? 'done' : (open ? 'available' : 'locked');
-    const icon = done ? '✓' : (open ? '▶' : '🔒');
+  let html = '';
+  TRACKS.forEach(track => {
+    const steps = lesData.filter(s => s.trackKey === track.key);
+    if (!steps.length) return;
+    const st = lesTrackStats(track.key);
+    const pct = st.words ? Math.round((st.wordsDone / st.words) * 100) : 0;
+    const scale = track.kind === 'hsk'
+      ? `${st.words} of the ${HSK_SIZES[track.level]} words at this level`
+      : `${st.words} word${st.words === 1 ? '' : 's'}`;
+
     html += `
-      <div class="les-row ${cls}" ${open ? `onclick="lesOpen(${i})"` : ''}>
-        <div class="les-row-icon">${icon}</div>
-        <div class="les-row-body">
-          <div class="les-row-title">${s.title}</div>
-          <div class="les-row-sub">${s.sub}</div>
+      <div class="lvl-head">
+        <div class="lvl-head-text">
+          <div class="lvl-head-title">${esc(track.label)}<span class="les-unit-sub">${esc(track.sub)}</span></div>
+          <div class="lvl-head-meta">${scale} · <strong>${st.wordsDone}</strong> marked learned (${pct}%)</div>
         </div>
-        <div class="les-row-count">${s.cards.length} cards</div>
-      </div>`;
+        <div class="lvl-head-actions">
+          <button class="btn btn-ghost lvl-mini-btn" onclick="lesMarkTrackLearned('${track.key}',event)"
+                  title="Tell the app you already know these, so the bars read honestly">${pct === 100 ? '↺ Unmark' : '✓ I know these'}</button>
+          <button class="btn btn-ghost lvl-mini-btn" onclick="lesDrillTrack('${track.key}')">🃏 Drill</button>
+          <button class="btn btn-ghost lvl-mini-btn" onclick="lesQuizTrack('${track.key}')">✏️ Quiz</button>
+        </div>
+      </div>
+      <div class="lvl-bar"><div class="lvl-bar-fill" style="width:${pct}%"></div></div>`;
+
+    steps.forEach(s => {
+      const i = lesData.indexOf(s);
+      const done = lesStepDone(s);
+      html += `
+        <div class="les-row ${done ? 'done' : 'available'}" onclick="lesOpen(${i})">
+          <div class="les-row-icon">${done ? '✓' : '▶'}</div>
+          <div class="les-row-body">
+            <div class="les-row-title">${esc(s.title)}</div>
+            <div class="les-row-sub lvl-row-chars">${esc(s.sub)}</div>
+          </div>
+          <div class="les-row-count">${s.cards.length} cards</div>
+        </div>`;
+    });
   });
   map.innerHTML = html;
 }
@@ -4668,15 +5270,19 @@ function lesOpen(i) {
 }
 
 function lesTeachHtml(s) {
-  const samples = s.cards.slice(0, 4).map(c =>
-    `<li><span class="les-key">${c.front}</span> <span class="les-lat">${c.back}</span> — ${c.eng}</li>`
+  const samples = s.cards.map(c =>
+    `<li><span class="les-key">${c.front}</span> <span class="les-lat">${c.back}</span> — ${esc(c.eng)}</li>`
   ).join('');
+  const known = s.cards.filter(c => fcLearned.has(`${c.front}|${c.back}`)).length;
+  const track = TRACK_BY_KEY[s.trackKey];
+  const where = track && track.kind === 'hsk'
+    ? `These are the <strong>${esc(s.title.replace(/ · .*/, '').toLowerCase())}</strong> you have met at <strong>${esc(track.label)}</strong>.`
+    : `These are <strong>${esc(track ? track.label.toLowerCase() : 'words')}</strong> from your own lessons — no HSK list covers them.`;
   return `
-    <h3>${s.unit}${s.title === 'Vocabulary' ? '' : ' — ' + s.title}</h3>
-    <p>This step covers <strong>${s.cards.length} words</strong>${s.unitSub ? ` from your lesson “${s.unitSub}”` : ''}. Flip through the cards, tap <strong>🔊</strong> to hear each one, then take the quiz to lock it in.</p>
-    <p>A few of the words you'll learn:</p>
+    <h3>${esc(s.unit)} — ${esc(s.title)}</h3>
+    <p>${where} ${s.cards.length} word${s.cards.length === 1 ? '' : 's'} in this step${known ? `, of which you have already marked <strong>${known}</strong> learned` : ''}. Flip through the cards, tap <strong>🔊</strong> to hear each one, then take the quiz.</p>
     <ul>${samples}</ul>
-    <p>You need <strong>${Math.round(LES_PASS * 100)}%</strong> on the quiz to complete this step and unlock the next.</p>`;
+    <p>Pass the quiz at <strong>${Math.round(LES_PASS * 100)}%</strong> and this step is ticked off. Nothing is locked, so skip ahead whenever you want.</p>`;
 }
 
 function lesGoto(phase) {
@@ -4729,8 +5335,13 @@ function lesPlayCard(char, e) {
 // ── Quiz phase ──
 function lesStartQuiz() {
   const s = lesData[lesPlayer.idx];
-  // Distractors drawn from the same teacher lesson's other meanings.
-  const pool = [...new Set(getAllVocab(s.lessonId).map(v => v.meaning).filter(Boolean))];
+  // Distractors come from the rest of the same level, which makes for a harder
+  // and fairer question than drawing them from the whole corpus: the wrong
+  // answers sit at the register you are being tested on.
+  let pool = [...new Set(trackVocab(s.trackKey).map(v => v.meaning).filter(Boolean))];
+  if (pool.length < 4) {
+    pool = [...new Set(getAllVocab('all').map(v => v.meaning).filter(Boolean))];
+  }
   const questions = s.cards.map(card => {
     const others = pool.filter(m => m !== card.answer).sort(() => Math.random() - 0.5).slice(0, 3);
     const opts = [...others, card.answer].sort(() => Math.random() - 0.5);
@@ -4806,7 +5417,7 @@ function lesFinishQuiz() {
 }
 
 function lesResetAll() {
-  if (!confirm('Reset all Learn Path progress?\n\nThis only clears which steps are marked complete — your lessons, vocabulary, and audio are untouched.')) return;
+  if (!confirm('Reset the step ticks on every level?\n\nThis only clears which steps you have passed the quiz on. Your lessons, vocabulary, audio and learned-card marks are untouched — so steps whose words are all in your learned pile will still show as done.')) return;
   lesDone = new Set();
   lesSaveDone();
   lesRenderMap();
