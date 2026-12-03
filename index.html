@@ -1831,6 +1831,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
     .import-banner-fix { color: var(--ink-muted); font-size: 0.76rem; margin-top: 8px; }
     .lesson-row.broken { border-color: var(--red); }
     .lesson-row-prob { font-size: 0.73rem; color: var(--red); margin-top: 3px; }
+    .lesson-row-note { font-size: 0.72rem; color: var(--ink-muted); margin-top: 3px; font-style: italic; }
 
     .les-quiz-hint {
       font-size: 0.78rem; color: var(--ink-muted);
@@ -2997,37 +2998,37 @@ const LESSON13_VOCAB = [
 ];
 
 const LESSON13_SENTENCES = [
-  { id:1, type:'vocab', audio:"", words:[["méi","没","didn't haven't, don't have"], ["qù guò","去过","ever been to..."], ["guǎng xī","广西","Guangxi (region in southern China)"]], translation:"I haven't been to Guangxi." },
-  { id:2, type:'vocab', audio:"", words:[["wǒmen","我们","we, us"], ["xǐ huan","喜欢","to like, to be fond of"], ["qù","去","to go"], ["hǎi biān","海边","seaside"]], translation:"We like going to the seaside." },
-  { id:3, type:'question', audio:"", words:[["nǐ de","你的","your; yours"], ["háizi","孩子","child, kid"], ["xǐ huan","喜欢","to like, to be fond of"], ["qù","去","to go"], ["hǎi biān","海边","seaside"], ["wán","玩","to play"], ["ma","吗","yes/no"]], translation:"Do your kids like going to the seaside to play?" },
-  { id:4, type:'vocab', audio:"", words:[["fùjìn","附近","nearby, vicinity, neighborhood"]], translation:"...nearby." },
-  { id:5, type:'vocab', audio:"", words:[["wǒmen","我们","we, us"], ["fùjìn","附近","nearby, vicinity, neighborhood"], ["yǒu","有","to have, there be"], ["hǎi tān","海滩","beach"]], translation:"There's a beach near us." },
-  { id:6, type:'question', audio:"", words:[["bō shì dùn","波士顿","Boston"], ["de","的","posessive form"], ["hǎi tān","海滩","beach"], ["piàoliang","漂亮","beautiful, pretty"], ["ma","吗","yes/no"]], translation:"Are the beaches in Boston nice?" },
-  { id:7, type:'vocab', audio:"", words:[["duì","对","yes, correct，(used before a noun or pronoun) to, for"], ["shēntǐ","身体","body；health"], ["hǎo","好","good, fine，  so (colloquial)"]], translation:"It's good for your health." },
-  { id:8, type:'vocab', audio:"", words:[["dōng tiān","冬天","winter"], ["qù","去","to go"], ["yǒu yòng","有用","useful"], ["duì","对","yes, correct，(used before a noun or pronoun) to, for"], ["shēntǐ","身体","body；health"], ["hǎo","好","good, fine，  so (colloquial)"]], translation:"Going in winter is useful - it's good for your health." },
-  { id:9, type:'vocab', audio:"", words:[["huá bīng","滑冰","to skate"]], translation:"Ice skating." },
-  { id:10, type:'vocab', audio:"", words:[["wǒ","我","I, me"], ["dōng tiān","冬天","winter"], ["qù","去","to go"], ["huá bīng","滑冰","to skate"]], translation:"I go ice skating in winter." },
-  { id:11, type:'vocab', audio:"", words:[["bù","不","no, not"], ["ānquán","安全","safe, secure"]], translation:"Not safe." },
-  { id:12, type:'vocab', audio:"", words:[["bīng","冰","ice"], ["yǒu diǎn","有点","a little + adj"], ["báo","薄","thin"]], translation:"The ice is a bit thin." },
-  { id:13, type:'vocab', audio:"", words:[["hòu","厚","deep, profound"]], translation:"Thick." },
-  { id:14, type:'vocab', audio:"", words:[["zhè","这","this"], ["běn shū","本书","(measure word 本 + 书) book"], ["hěn hòu","很厚","very thick"]], translation:"This book is very thick." },
-  { id:15, type:'vocab', audio:"", words:[["wǒ","我","I, me"], ["tīngshuō","听说","to hear about, to be told"], ["zhè","这","this"], ["běn shū","本书","(measure word 本 + 书) book"], ["hěn hòu","很厚","very thick"]], translation:"I heard this book is very thick." },
-  { id:16, type:'vocab', audio:"", words:[["tā men","他们","they"], ["dǎsuàn","打算","plan; to intend"], ["pāi","拍","to take (a photo), to shoot (a video), to tap"], ["yí gè","一个","1 unit of..."], ["diàn shì jù","电视剧","TV show， dramas, series"]], translation:"They're planning to shoot a TV series." },
-  { id:17, type:'vocab', audio:"", words:[["xiànzài","现在","now"], ["Zhōngguó","中国","China"], ["rén","人","human, person"], ["dōu","都","both, all, even"], ["kàn","看","to look at, to watch, to read"], ["AI","AI","AI (artificial intelligence)"], ["duǎn jù","短剧","short drama, micro-drama"]], translation:"These days Chinese people all watch AI short dramas." },
-  { id:18, type:'vocab', audio:"", words:[["ōu zhōu","欧洲","Europe"]], translation:"Europe." },
-  { id:19, type:'vocab', audio:"", words:[["zhōu","州","state"]], translation:"State." },
-  { id:20, type:'vocab', audio:"", words:[["dé zhōu","德州","Texas"]], translation:"Texas." },
-  { id:21, type:'vocab', audio:"", words:[["jiā zhōu","加州","California"]], translation:"California." },
-  { id:22, type:'vocab', audio:"", words:[["Mǎsàzhūsài Zhōu","马萨诸塞州","Massachusetts"]], translation:"Massachusetts." },
-  { id:23, type:'vocab', audio:"", words:[["měi zhōu","美洲","the Americas"]], translation:"The Americas." },
-  { id:24, type:'vocab', audio:"", words:[["jīn tiān","今天","today"], ["wǒ","我","I, me"], ["kě néng","可能","maybe, perhaps, probably"], ["yào","要","to be going to,to want sth, would like to, need"], ["qí","骑","to ride"], ["mó tuō chē","摩托车","motorcycle"]], translation:"I might ride my motorcycle today." },
-  { id:25, type:'vocab', audio:"", words:[["dǎ bù kāi","打不开","can't get it open"]], translation:"Can't get it open." },
-  { id:26, type:'vocab', audio:"", words:[["tīng bù dǒng","听不懂","can't understand (what you hear)"]], translation:"Can't understand it." },
-  { id:27, type:'vocab', audio:"", words:[["jiào","叫","to call, to be called, to ask"]], translation:"To call; to tell someone to do something." },
-  { id:28, type:'vocab', audio:"", words:[["fúwùyuán","服务员","attendant, waiter/waitress"], ["wǒ","我","I, me"], ["zhuōzi","桌子","desk, table"], ["shàng","上","to go up, to ascend"], ["de","的","posessive form"], ["fàn","饭","meal, food"], ["chī bù wán le","吃不完了","can't finish eating it"]], translation:"Waiter, I can't finish the food on my table." },
-  { id:29, type:'question', audio:"", words:[["nín","您","(polite) you"], ["shì","是","to be"], ["něi gè","哪个","which one"], ["zhuōzi","桌子","desk, table"]], translation:"Which table are you at?" },
-  { id:30, type:'vocab', audio:"", words:[["dì bā","第八","eighth"], ["zhuō","桌","table (measure word for tables)"]], translation:"Table eight." },
-  { id:31, type:'vocab', audio:"", words:[["wǒ","我","I, me"], ["jiào","叫","to call, to be called, to ask"], ["wǒ de","我的","my, mine"], ["gǒu","狗","dog"], ["qù","去","to go"], ["chī","吃","to eat"]], translation:"I'll tell my dog to go and eat it." },
+  { id:1, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/0.wav", words:[["méi","没","didn't haven't, don't have"], ["qù guò","去过","ever been to..."], ["guǎng xī","广西","Guangxi (region in southern China)"]], translation:"I haven't been to Guangxi." },
+  { id:2, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/1.wav", words:[["wǒmen","我们","we, us"], ["xǐ huan","喜欢","to like, to be fond of"], ["qù","去","to go"], ["hǎi biān","海边","seaside"]], translation:"We like going to the seaside." },
+  { id:3, type:'question', audio:"audio/Joshua_Pritchard-2026-11-12-synth/2.wav", words:[["nǐ de","你的","your; yours"], ["háizi","孩子","child, kid"], ["xǐ huan","喜欢","to like, to be fond of"], ["qù","去","to go"], ["hǎi biān","海边","seaside"], ["wán","玩","to play"], ["ma","吗","yes/no"]], translation:"Do your kids like going to the seaside to play?" },
+  { id:4, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/3.wav", words:[["fùjìn","附近","nearby, vicinity, neighborhood"]], translation:"...nearby." },
+  { id:5, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/4.wav", words:[["wǒmen","我们","we, us"], ["fùjìn","附近","nearby, vicinity, neighborhood"], ["yǒu","有","to have, there be"], ["hǎi tān","海滩","beach"]], translation:"There's a beach near us." },
+  { id:6, type:'question', audio:"audio/Joshua_Pritchard-2026-11-12-synth/5.wav", words:[["bō shì dùn","波士顿","Boston"], ["de","的","posessive form"], ["hǎi tān","海滩","beach"], ["piàoliang","漂亮","beautiful, pretty"], ["ma","吗","yes/no"]], translation:"Are the beaches in Boston nice?" },
+  { id:7, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/6.wav", words:[["duì","对","yes, correct，(used before a noun or pronoun) to, for"], ["shēntǐ","身体","body；health"], ["hǎo","好","good, fine，  so (colloquial)"]], translation:"It's good for your health." },
+  { id:8, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/7.wav", words:[["dōng tiān","冬天","winter"], ["qù","去","to go"], ["yǒu yòng","有用","useful"], ["duì","对","yes, correct，(used before a noun or pronoun) to, for"], ["shēntǐ","身体","body；health"], ["hǎo","好","good, fine，  so (colloquial)"]], translation:"Going in winter is useful - it's good for your health." },
+  { id:9, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/8.wav", words:[["huá bīng","滑冰","to skate"]], translation:"Ice skating." },
+  { id:10, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/9.wav", words:[["wǒ","我","I, me"], ["dōng tiān","冬天","winter"], ["qù","去","to go"], ["huá bīng","滑冰","to skate"]], translation:"I go ice skating in winter." },
+  { id:11, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/10.wav", words:[["bù","不","no, not"], ["ānquán","安全","safe, secure"]], translation:"Not safe." },
+  { id:12, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/11.wav", words:[["bīng","冰","ice"], ["yǒu diǎn","有点","a little + adj"], ["báo","薄","thin"]], translation:"The ice is a bit thin." },
+  { id:13, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/12.wav", words:[["hòu","厚","deep, profound"]], translation:"Thick." },
+  { id:14, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/13.wav", words:[["zhè","这","this"], ["běn shū","本书","(measure word 本 + 书) book"], ["hěn hòu","很厚","very thick"]], translation:"This book is very thick." },
+  { id:15, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/14.wav", words:[["wǒ","我","I, me"], ["tīngshuō","听说","to hear about, to be told"], ["zhè","这","this"], ["běn shū","本书","(measure word 本 + 书) book"], ["hěn hòu","很厚","very thick"]], translation:"I heard this book is very thick." },
+  { id:16, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/15.wav", words:[["tā men","他们","they"], ["dǎsuàn","打算","plan; to intend"], ["pāi","拍","to take (a photo), to shoot (a video), to tap"], ["yí gè","一个","1 unit of..."], ["diàn shì jù","电视剧","TV show， dramas, series"]], translation:"They're planning to shoot a TV series." },
+  { id:17, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/16.wav", words:[["xiànzài","现在","now"], ["Zhōngguó","中国","China"], ["rén","人","human, person"], ["dōu","都","both, all, even"], ["kàn","看","to look at, to watch, to read"], ["AI","AI","AI (artificial intelligence)"], ["duǎn jù","短剧","short drama, micro-drama"]], translation:"These days Chinese people all watch AI short dramas." },
+  { id:18, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/17.wav", words:[["ōu zhōu","欧洲","Europe"]], translation:"Europe." },
+  { id:19, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/18.wav", words:[["zhōu","州","state"]], translation:"State." },
+  { id:20, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/19.wav", words:[["dé zhōu","德州","Texas"]], translation:"Texas." },
+  { id:21, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/20.wav", words:[["jiā zhōu","加州","California"]], translation:"California." },
+  { id:22, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/21.wav", words:[["Mǎsàzhūsài Zhōu","马萨诸塞州","Massachusetts"]], translation:"Massachusetts." },
+  { id:23, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/22.wav", words:[["měi zhōu","美洲","the Americas"]], translation:"The Americas." },
+  { id:24, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/23.wav", words:[["jīn tiān","今天","today"], ["wǒ","我","I, me"], ["kě néng","可能","maybe, perhaps, probably"], ["yào","要","to be going to,to want sth, would like to, need"], ["qí","骑","to ride"], ["mó tuō chē","摩托车","motorcycle"]], translation:"I might ride my motorcycle today." },
+  { id:25, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/24.wav", words:[["dǎ bù kāi","打不开","can't get it open"]], translation:"Can't get it open." },
+  { id:26, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/25.wav", words:[["tīng bù dǒng","听不懂","can't understand (what you hear)"]], translation:"Can't understand it." },
+  { id:27, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/26.wav", words:[["jiào","叫","to call, to be called, to ask"]], translation:"To call; to tell someone to do something." },
+  { id:28, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/27.wav", words:[["fúwùyuán","服务员","attendant, waiter/waitress"], ["wǒ","我","I, me"], ["zhuōzi","桌子","desk, table"], ["shàng","上","to go up, to ascend"], ["de","的","posessive form"], ["fàn","饭","meal, food"], ["chī bù wán le","吃不完了","can't finish eating it"]], translation:"Waiter, I can't finish the food on my table." },
+  { id:29, type:'question', audio:"audio/Joshua_Pritchard-2026-11-12-synth/28.wav", words:[["nín","您","(polite) you"], ["shì","是","to be"], ["něi gè","哪个","which one"], ["zhuōzi","桌子","desk, table"]], translation:"Which table are you at?" },
+  { id:30, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/29.wav", words:[["dì bā","第八","eighth"], ["zhuō","桌","table (measure word for tables)"]], translation:"Table eight." },
+  { id:31, type:'vocab', audio:"audio/Joshua_Pritchard-2026-11-12-synth/30.wav", words:[["wǒ","我","I, me"], ["jiào","叫","to call, to be called, to ask"], ["wǒ de","我的","my, mine"], ["gǒu","狗","dog"], ["qù","去","to go"], ["chī","吃","to eat"]], translation:"I'll tell my dog to go and eat it." },
 ];
 
 // Imported from the downloaded package (dbqst13k7ckc73arepcg.zip). This lesson
@@ -3035,12 +3036,16 @@ const LESSON13_SENTENCES = [
 // with no teacher recordings at all - every card here falls back to TTS. The
 // three images are the hotel front-desk dialogue, its comic strip and the
 // pattern drill that cards 25-31 practise.
-// No audio, and not for want of importing it. Checked against the package
+// The only lesson with no recording of its own. Checked against the package
 // (2026-11-12-Joshua_Pritchard.zip) on 2026-12-03: it holds one HTML file whose
 // 31 sentences each carry audio:"", and no media beyond the three board photos.
 // Vocabulary, sentences and images all match it, the images byte for byte, so
-// there is nothing further to pull in. Only a fresh export with the recordings
-// in it would change this — re-importing the zip we have will not.
+// nothing was lost on import and re-importing that zip would change nothing.
+//
+// The clips it points at now came from generate_sentence_audio.py, rendered
+// here by the macOS Chinese voice — hence audioSynth, which has the page label
+// them as synthesised rather than pass them off as a recording. If a real
+// export ever turns up, import it and delete the -synth folder.
 const LESSON13 = {
   id: 'Joshua_Pritchard-2026-11-12',
   title: 'Joshua Pritchard - 2026.11.12',
@@ -3049,7 +3054,8 @@ const LESSON13 = {
   vocabCount: LESSON13_VOCAB.length,
   sentenceCount: LESSON13_SENTENCES.length,
   images: ['images/Joshua_Pritchard-2026-11-12/0.png', 'images/Joshua_Pritchard-2026-11-12/1.png', 'images/Joshua_Pritchard-2026-11-12/2.png'],
-  rev: 1,
+  audioSynth: true,
+  rev: 2,
 };
 
 // The three February lessons were imported later than the rest, so they sit at the
@@ -5188,7 +5194,12 @@ function renderSentences() {
     const audioOnclick = s.audio
       ? `playSentenceAudio(event,'${esc(s.audio)}','${esc(fullChinese)}')`
       : `speakChinese('${esc(fullChinese)}',event)`;
-    const audioTitle = s.audio ? 'Play teacher recording' : 'Hear full sentence (TTS)';
+    // Never call a synthesised clip a recording. The clips for a lesson whose
+    // export arrived without audio are rendered by generate_sentence_audio.py,
+    // and they are no model for your own pronunciation.
+    const audioTitle = !s.audio ? 'Hear full sentence (synthesised)'
+      : lessonAudioSynth(s.lessonId) ? 'Synthesised — your teacher’s recording never came with this lesson'
+      : 'Play teacher recording';
     const audioHtml = `<button class="sentence-audio-btn" onclick="${audioOnclick}" title="${audioTitle}">🔊</button>`;
 
     return `
@@ -5600,6 +5611,12 @@ async function deleteLesson(id) {
 //
 // Missing images are deliberately not here. Plenty of lessons never had any,
 // so flagging them would cry wolf on about a quarter of the archive.
+// True when a lesson's clips were rendered here rather than recorded by your
+// teacher. Set on the lesson by generate_sentence_audio.py.
+function lessonAudioSynth(id) {
+  return !!(state.lessons[id] && state.lessons[id].audioSynth);
+}
+
 function lessonProblems(id) {
   const vocab = getAllVocab(id);
   const sents = getAllSentences(id);
@@ -5608,10 +5625,15 @@ function lessonProblems(id) {
   if (!vocab.length) out.push('no vocabulary came in');
   if (!sents.length) out.push('no sentences came in');
 
+  // A lesson running on synthesised clips is a known state, not a fault: the
+  // export never had recordings and re-importing it will not produce any. It
+  // is labelled wherever it plays instead of being flagged here, or the
+  // warning would sit there for good with nothing to do about it.
+  const synth = lessonAudioSynth(id);
   const noAudio = sents.filter(s => !s.audio).length;
   if (sents.length && noAudio === sents.length) {
-    out.push('no teacher recordings — sentences fall back to synthesised audio');
-  } else if (noAudio > Math.max(1, Math.round(sents.length * 0.1))) {
+    out.push('no audio at all — not even a synthesised fallback');
+  } else if (!synth && noAudio > Math.max(1, Math.round(sents.length * 0.1))) {
     // One or two silent lines are usually headings, not a failure.
     out.push(`${noAudio} sentences have no audio`);
   }
@@ -5653,6 +5675,7 @@ function renderLessonsManager() {
         <div class="lesson-row-title">${l.title}</div>
         <div class="lesson-row-meta">${l.vocabCount} words · ${l.sentenceCount} sentences${l.images?.length ? ` · ${l.images.length} materials` : ''} · ${l.date}</div>
         ${probs.length ? `<div class="lesson-row-prob">${esc(probs.join(' · '))}</div>` : ''}
+        ${lessonAudioSynth(l.id) ? `<div class="lesson-row-note">audio is synthesised — this export came without your teacher's recordings</div>` : ''}
       </div>
       <button class="lesson-row-del" onclick="deleteLesson('${l.id}')" title="Delete lesson">✕</button>
     </div>`;
