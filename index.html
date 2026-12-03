@@ -3692,7 +3692,7 @@ function renderPickUp(working, workingStats) {
 
   const left = step.cards.filter(c => !fcLearned.has(`${c.front}|${c.back}`)).length;
   const bookBtn = fbCards.length
-    ? `<button class="btn btn-ghost" onclick="fbStudy()">📕 Your ${fbCards.length} set-aside card${fbCards.length === 1 ? '' : 's'}</button>`
+    ? `<button class="btn btn-ghost" onclick="fbStudy()">📕 Flashcard Book</button>`
     : '';
 
   el.innerHTML = `
