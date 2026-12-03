@@ -1795,7 +1795,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
     <div class="view" id="view-patterns">
       <div class="les-intro">
         <h2>Patterns</h2>
-        <p>Roughly a quarter of what your lessons taught you is not vocabulary at all — it is sentence shapes built from words you already have. They are the most useful thing here for actually speaking, and they do not belong on any HSK level, so they live on their own.</p>
+        <p>Sentence shapes built from words you already know — 很忙, 太快了, 吃不完. They have no HSK level, so they sit here rather than on the Levels page. Each one gives the shape, then the examples from your lessons.</p>
       </div>
       <div id="patternsBody"></div>
     </div>
@@ -1962,7 +1962,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       <div id="les-home">
         <div class="les-intro">
           <h2>Your Words by Level</h2>
-          <p>Everything you have met, sorted by HSK level and grouped by topic inside each one — so the shape of the list is the language, not the order your lessons happened to come in. Nothing is locked. A step is ticked off when you pass its quiz at 70%, or when every word in it is already in your learned pile.</p>
+          <p>Your words sorted by HSK level, grouped by topic inside each level. Nothing is locked. A step is ticked off when you pass its quiz at 70%, or when every word in it is already marked learned.</p>
           <div class="les-progress-row">
             <div class="les-progress-track"><div class="les-progress-done" id="lesProgressDone"></div></div>
             <span class="les-progress-label" id="lesProgressLabel">0 of 0 steps complete</span>
@@ -3258,7 +3258,7 @@ const PATTERN_NOTES = {
   },
   'V + 得 + result (manner)': {
     shape: 'verb + 得 + how',
-    note: 'Describes the <em>manner</em> of the action: 开得太快 — drives too fast. Also covers ability with a cost attached: 买得起 — can afford it.',
+    note: 'Describes the <em>manner</em> of the action: 开得太快 — drives too fast. Also covers affordability: 买得起 — can afford it.',
     watch: 'This 得 is <em>de</em>, unrelated to 得 <em>děi</em>, “must”.',
   },
   '越来越 (more and more)': {
@@ -3278,16 +3278,16 @@ const PATTERN_NOTES = {
   '的时候 / 之前 / 以后 (time frames)': {
     shape: 'clause + 的时候 / 以前 / 以后',
     note: 'The frame clamps to the <em>end</em> of the clause it covers: 吃饭的时候 — “when eating”. Chinese sets the time first, then says what happened in it.',
-    watch: 'English puts it first — “when I was eating” — so the order feels backwards at first.',
+    watch: 'English puts it first — “when I was eating” — so the order is reversed.',
   },
   '对…来说 (as far as … goes)': {
     shape: '对 + person + 来说',
-    note: 'Frames whose point of view you are giving: 对我来说 — “for me, as far as I’m concerned”.',
+    note: 'Marks whose point of view you are giving: 对我来说 — “for me, as far as I’m concerned”.',
   },
   'Measure words': {
     shape: 'number + measure word + noun',
     note: 'You cannot count a noun directly. Each noun takes a particular measure word: 个 for most things, 本 for books, 辆 for vehicles, 张 for flat things, 件 for clothes and matters.',
-    watch: '一书 is not a thing. It has to be 一本书.',
+    watch: 'Not 一书 — it has to be 一本书.',
   },
   'Numbers & amounts': {
     shape: 'number + unit   ·   number + 多',
@@ -3302,7 +3302,7 @@ const PATTERN_NOTES = {
   'Question words': {
     shape: 'statement, with the unknown swapped in',
     note: 'Chinese asks by putting the question word exactly where the answer would go, leaving the word order alone: 你去哪儿 — literally “you go where”.',
-    watch: 'No inversion and no do-support. Resist rearranging the sentence.',
+    watch: 'No inversion and no do-support — the word order does not change.',
   },
   'Possessives & people-plus': {
     shape: 'noun + 的   ·   people + 们',
@@ -3311,7 +3311,7 @@ const PATTERN_NOTES = {
   },
   'Set phrases': {
     shape: 'take them whole',
-    note: 'Fixed expressions that do not reward being taken apart. Learn them as single units and deploy them intact.',
+    note: 'Fixed expressions. Learn them whole rather than analysing the parts.',
   },
 };
 
@@ -3346,8 +3346,8 @@ const TRACKS = [
   { key: 'hsk4', label: 'HSK 4', sub: 'Opinions and abstractions', kind: 'hsk', level: 4 },
   { key: 'hsk5', label: 'HSK 5', sub: 'Formal and written register', kind: 'hsk', level: 5 },
   { key: 'hsk6', label: 'HSK 6', sub: 'Advanced vocabulary',       kind: 'hsk', level: 6 },
-  { key: 'own',  label: 'Your own words', sub: 'Skating, photography, food, health — off every syllabus', kind: 'own' },
-  { key: 'name', label: 'Names & places', sub: 'Worth recognising, not worth drilling', kind: 'name' },
+  { key: 'own',  label: 'Your own words', sub: 'Skating, photography, food, health — not on any HSK list', kind: 'own' },
+  { key: 'name', label: 'Names & places', sub: 'Proper nouns from your lessons', kind: 'name' },
 ];
 
 // Patterns are a track for drilling and filtering, but deliberately not one of
@@ -3355,7 +3355,7 @@ const TRACKS = [
 // out of the Today snapshot's level bars. They get their own page instead.
 const PATTERN_TRACK = {
   key: 'pattern', label: 'Patterns',
-  sub: 'Sentence shapes built from words you already have', kind: 'pattern',
+  sub: 'Sentence shapes built from words you already know', kind: 'pattern',
 };
 
 const TRACK_BY_KEY = {};
@@ -3643,12 +3643,12 @@ function renderSnapshot(working, workingStats, met, learned) {
     verdict = `Nothing imported yet — add a lesson in the Lesson Archive and this fills in.`;
   } else if (!learned) {
     const reach = [...hsk].reverse().find(t => lesTrackStats(t.key).words >= 10);
-    verdict = `Your lessons have put <strong>${met.length} distinct words</strong> in front of you, reaching as far as <strong>${reach ? reach.label : working.label}</strong> — but nothing is marked learned yet, so every bar below sits at zero. That is a gap in the record, not in your Mandarin. Open <strong>Levels</strong> and hit <strong>“I know these”</strong> on the levels you already have; it takes a few clicks and everything on this page starts telling you the truth.`;
+    verdict = `<strong>${met.length} distinct words</strong> met, reaching into <strong>${reach ? reach.label : working.label}</strong>. Nothing is marked learned yet, so the bars below are empty. Mark the levels you already know on the <strong>Levels</strong> page.`;
   } else {
     const deepest = [...hsk].reverse().find(t => lesTrackStats(t.key).words >= 10);
-    verdict = `You have met <strong>${met.length} distinct words</strong> and marked <strong>${learned}</strong> of them learned.`
-      + (solid.length ? ` You are solid through <strong>${solid[solid.length - 1].label}</strong>.` : '')
-      + ` Your material currently reaches into <strong>${deepest ? deepest.label : working.label}</strong>, and the level you are working in is <strong>${working.label}</strong>.`;
+    verdict = `<strong>${met.length} distinct words</strong> met, <strong>${learned}</strong> marked learned.`
+      + (solid.length ? ` Solid through <strong>${solid[solid.length - 1].label}</strong>.` : '')
+      + ` Working in <strong>${working.label}</strong>; your material reaches into <strong>${deepest ? deepest.label : working.label}</strong>.`;
   }
 
   const rows = TRACKS.map(t => {
@@ -3682,7 +3682,7 @@ function renderPickUp(working, workingStats) {
 
   if (!step) {
     el.innerHTML = `
-      <p class="pick-lead">Every step in your material is ticked off. Keep it warm with a mixed drill, or add a new lesson.</p>
+      <p class="pick-lead">Every step is ticked off. Keep it warm with a mixed drill, or add a lesson.</p>
       <div class="pick-actions">
         <button class="btn btn-primary" onclick="showView('flashcards')">🃏 Mixed flashcard drill</button>
         <button class="btn btn-ghost" onclick="showView('lessons')">📋 Add a lesson</button>
@@ -5387,7 +5387,7 @@ function lesMarkTrackLearned(key, event) {
     if (!confirm(`All ${words.length} of your ${track.label} words are already marked learned.\n\nUnmark them?`)) return;
     words.forEach(v => fcLearned.delete(fcKey(v)));
   } else {
-    if (!confirm(`Mark all ${unknown.length} remaining ${track.label} word${unknown.length === 1 ? '' : 's'} as learned?\n\nUse this to tell the app what you already know, so the levels read honestly. You can undo it from the same button.`)) return;
+    if (!confirm(`Mark all ${unknown.length} remaining ${track.label} word${unknown.length === 1 ? '' : 's'} as learned?\n\nUndo it from the same button.`)) return;
     unknown.forEach(v => fcLearned.add(fcKey(v)));
   }
   saveFcLearned();
@@ -5514,18 +5514,18 @@ function lesTeachHtml(s) {
       ${n.shape ? `<div class="pat-shape">${esc(n.shape)}</div>` : ''}
       ${n.note ? `<p>${n.note}</p>` : ''}
       ${n.watch ? `<p class="pat-watch"><strong>Watch out:</strong> ${n.watch}</p>` : ''}
-      <p>Your lessons give ${s.cards.length} example${s.cards.length === 1 ? '' : 's'} of it${known ? `, of which you have marked <strong>${known}</strong> learned` : ''}:</p>
+      <p>${s.cards.length} example${s.cards.length === 1 ? '' : 's'} from your lessons${known ? `, <strong>${known}</strong> marked learned` : ''}:</p>
       <ul>${samples}</ul>
-      <p>The cards drill the examples. What you actually want is the shape, so that a word you have never seen slots straight into it.</p>`;
+      <p>Pass the quiz at <strong>${Math.round(LES_PASS * 100)}%</strong> to tick this step off.</p>`;
   }
   const where = track && track.kind === 'hsk'
-    ? `These are the <strong>${esc(s.title.replace(/ · .*/, '').toLowerCase())}</strong> you have met at <strong>${esc(track.label)}</strong>.`
-    : `These are <strong>${esc(track ? track.label.toLowerCase() : 'words')}</strong> from your own lessons — no HSK list covers them.`;
+    ? `Your <strong>${esc(s.title.replace(/ · .*/, '').toLowerCase())}</strong> at <strong>${esc(track.label)}</strong>.`
+    : `<strong>${esc(track ? track.label.toLowerCase() : 'words')}</strong> from your lessons, not on any HSK list.`;
   return `
     <h3>${esc(s.unit)} — ${esc(s.title)}</h3>
-    <p>${where} ${s.cards.length} word${s.cards.length === 1 ? '' : 's'} in this step${known ? `, of which you have already marked <strong>${known}</strong> learned` : ''}. Flip through the cards, tap <strong>🔊</strong> to hear each one, then take the quiz.</p>
+    <p>${where} ${s.cards.length} word${s.cards.length === 1 ? '' : 's'}${known ? `, <strong>${known}</strong> marked learned` : ''}. Flip through the cards, tap <strong>🔊</strong> to hear each one, then take the quiz.</p>
     <ul>${samples}</ul>
-    <p>Pass the quiz at <strong>${Math.round(LES_PASS * 100)}%</strong> and this step is ticked off. Nothing is locked, so skip ahead whenever you want.</p>`;
+    <p>Pass the quiz at <strong>${Math.round(LES_PASS * 100)}%</strong> to tick this step off.</p>`;
 }
 
 function lesGoto(phase) {
@@ -5665,7 +5665,7 @@ function lesFinishQuiz() {
 }
 
 function lesResetAll() {
-  if (!confirm('Reset the step ticks on every level?\n\nThis only clears which steps you have passed the quiz on. Your lessons, vocabulary, audio and learned-card marks are untouched — so steps whose words are all in your learned pile will still show as done.')) return;
+  if (!confirm('Reset the step ticks on every level?\n\nThis clears only the quizzes you have passed. Lessons, vocabulary, audio and learned-card marks are untouched, so steps whose words are all marked learned stay ticked.')) return;
   lesDone = new Set();
   lesSaveDone();
   lesRenderMap();
