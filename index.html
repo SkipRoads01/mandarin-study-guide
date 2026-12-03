@@ -1638,6 +1638,40 @@ box-shadow: 0 12px 40px var(--shadow-md);
     .lvl-badge-own { background: var(--gold); border-color: var(--gold); color: #fff; }
     .lvl-badge-soft { background: transparent; color: var(--ink-muted); font-weight: 400; }
 
+    /* ── PATTERNS ────────────────────────────────────────────────────────── */
+
+    .pat-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 20px;
+      padding: 11px 16px; border-radius: var(--r);
+      background: var(--surface); border: 1px solid var(--border-light);
+    }
+    .pat-toolbar-text { font-size: 0.82rem; color: var(--ink-light); }
+    .pat-group { margin-bottom: 26px; }
+    .pat-spacer { flex: 1; }
+    .pat-tick {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 50%; flex: none;
+      background: #2f7d4f; color: #fff; font-size: 0.68rem; margin-right: 2px;
+    }
+    .pat-parts { font-size: 0.64rem; color: var(--ink-muted); }
+    .pat-nodrill { font-size: 0.7rem; color: var(--ink-muted); font-style: italic; flex: none; }
+    /* The formula, set apart from the prose so it reads as the thing to keep. */
+    .pat-shape {
+      display: inline-block;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1rem; color: var(--ink);
+      background: var(--surface2); border: 1px solid var(--border-light);
+      border-radius: var(--r-sm); padding: 7px 13px; margin-bottom: 9px;
+    }
+    .pat-note {
+      font-size: 0.84rem; color: var(--ink-light);
+      line-height: 1.6; max-width: 68ch; margin-bottom: 9px;
+    }
+    .pat-watch { color: var(--ink-muted); }
+    .pat-watch strong { color: var(--red); }
+    .les-teach .pat-shape { margin-top: 4px; }
+
     /* These have to come after the base rules above, not up with the other
        breakpoints earlier in the sheet, or the base grid wins on equal
        specificity and the progress bars collapse to nothing on a phone. */
@@ -1940,7 +1974,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
 
       <!-- PLAYER -->
       <div id="les-player" style="display:none">
-        <button class="les-back-btn" onclick="lesCloseLesson()">← Back to path</button>
+        <button class="les-back-btn" onclick="lesExitPlayer()">← Back</button>
         <div class="les-player-head">
           <div class="les-player-title" id="lesPlayerTitle"></div>
           <div class="les-player-sub" id="lesPlayerSub"></div>
@@ -3193,6 +3227,98 @@ const PATTERN_GROUPS = [
   `],
 ];
 
+// What each shape actually does. The examples in PATTERN_GROUPS show you the
+// strings; this is the part that lets you build a sentence you have never seen.
+// `watch` is the mistake an English speaker actually makes with it.
+const PATTERN_NOTES = {
+  '太…了 (excessive)': {
+    shape: '太 + adjective + 了',
+    note: 'Says something is <em>more than you want</em> it to be, not just that it is very. The 了 belongs to the frame — it is not a past tense here.',
+    watch: '太好了 breaks the rule and simply means “great!”',
+  },
+  '很 + adjective': {
+    shape: '很 + adjective',
+    note: 'A Chinese adjective normally needs a degree word in front of it, and 很 is the default filler. 我很忙 usually just means “I’m busy” — the 很 is carrying grammar, not emphasis.',
+    watch: 'Drop it and 我忙 sounds like the start of a comparison: busy, <em>as opposed to someone else</em>.',
+  },
+  '有(一)点 + adjective': {
+    shape: '有点 + adjective',
+    note: '“A bit X”, and almost always about something unwelcome — tired, expensive, difficult.',
+    watch: '一点 after the adjective is a different thing: 便宜一点 is “a bit cheaper”, a request to change something.',
+  },
+  '了 (completed / changed)': {
+    shape: 'verb + 了   ·   sentence + 了',
+    note: 'Two jobs. After a verb it marks the action as completed: 吃了 — ate. At the end of a sentence it marks a <em>change</em>: 有钱了 — “now I have money”, which I did not before.',
+    watch: 'It is not a past tense. Habitual past takes no 了, and a future action can take one.',
+  },
+  'V + 不 + result (can\'t)': {
+    shape: 'verb + 不 + result',
+    note: 'Says the result cannot be reached. 吃不完 — can’t finish it. 听不懂 — can hear it but can’t follow it. 打不开 — can’t get it open.',
+    watch: 'The positive swaps 不 for 得: 吃得完, “can finish it”.',
+  },
+  'V + 得 + result (manner)': {
+    shape: 'verb + 得 + how',
+    note: 'Describes the <em>manner</em> of the action: 开得太快 — drives too fast. Also covers ability with a cost attached: 买得起 — can afford it.',
+    watch: 'This 得 is <em>de</em>, unrelated to 得 <em>děi</em>, “must”.',
+  },
+  '越来越 (more and more)': {
+    shape: '越来越 + adjective',
+    note: 'A thing changing steadily in one direction: 越来越贵 — more and more expensive.',
+  },
+  '在 + V (right now)': {
+    shape: '在 / 正在 + verb',
+    note: 'The action is in progress as we speak: 在睡觉 — is sleeping. 在下雨 — it’s raining.',
+    watch: 'This 在 is not the 在 of location, though they are the same character.',
+  },
+  '不 / 没 (negation)': {
+    shape: '不 + verb   ·   没 + verb',
+    note: 'Two different negatives. 不 denies habit, intention or a present state — 不去, won’t go. 没 denies that something happened or exists — 没去, didn’t go.',
+    watch: 'Never 不有. “Don’t have” is 没有, always.',
+  },
+  '的时候 / 之前 / 以后 (time frames)': {
+    shape: 'clause + 的时候 / 以前 / 以后',
+    note: 'The frame clamps to the <em>end</em> of the clause it covers: 吃饭的时候 — “when eating”. Chinese sets the time first, then says what happened in it.',
+    watch: 'English puts it first — “when I was eating” — so the order feels backwards at first.',
+  },
+  '对…来说 (as far as … goes)': {
+    shape: '对 + person + 来说',
+    note: 'Frames whose point of view you are giving: 对我来说 — “for me, as far as I’m concerned”.',
+  },
+  'Measure words': {
+    shape: 'number + measure word + noun',
+    note: 'You cannot count a noun directly. Each noun takes a particular measure word: 个 for most things, 本 for books, 辆 for vehicles, 张 for flat things, 件 for clothes and matters.',
+    watch: '一书 is not a thing. It has to be 一本书.',
+  },
+  'Numbers & amounts': {
+    shape: 'number + unit   ·   number + 多',
+    note: 'Counting, duration, money and rough amounts. 多 after a number means “over”: 一百多 — over a hundred.',
+    watch: '两 replaces 二 before a measure word: 两个, never 二个.',
+  },
+  'Clock times': {
+    shape: 'number + 点',
+    note: 'Telling the hour: 六点 — six o’clock. Minutes take 分, halves take 半.',
+    watch: 'Two o’clock is 两点, not 二点.',
+  },
+  'Question words': {
+    shape: 'statement, with the unknown swapped in',
+    note: 'Chinese asks by putting the question word exactly where the answer would go, leaving the word order alone: 你去哪儿 — literally “you go where”.',
+    watch: 'No inversion and no do-support. Resist rearranging the sentence.',
+  },
+  'Possessives & people-plus': {
+    shape: 'noun + 的   ·   people + 们',
+    note: '的 links owner to owned: 我的车 — my car. 们 pluralises people: 同学们 — classmates.',
+    watch: 'Close relationships and places drop the 的: 我家, 我妈妈 — never 我的家.',
+  },
+  'Set phrases': {
+    shape: 'take them whole',
+    note: 'Fixed expressions that do not reward being taken apart. Learn them as single units and deploy them intact.',
+  },
+};
+
+// Below this many examples a group is still worth reading, but not worth a
+// quiz — a one-question drill teaches nothing.
+const PATTERN_MIN_DRILL = 3;
+
 // char -> what kind of thing it is. Built once; first tag wins, so a word that
 // is a real HSK entry is never demoted to a pattern example.
 const HSK_TAG = {};
@@ -3224,8 +3350,17 @@ const TRACKS = [
   { key: 'name', label: 'Names & places', sub: 'Worth recognising, not worth drilling', kind: 'name' },
 ];
 
+// Patterns are a track for drilling and filtering, but deliberately not one of
+// TRACKS: they have no HSK level, so they must stay off the Levels ladder and
+// out of the Today snapshot's level bars. They get their own page instead.
+const PATTERN_TRACK = {
+  key: 'pattern', label: 'Patterns',
+  sub: 'Sentence shapes built from words you already have', kind: 'pattern',
+};
+
 const TRACK_BY_KEY = {};
 TRACKS.forEach(t => { TRACK_BY_KEY[t.key] = t; });
+TRACK_BY_KEY[PATTERN_TRACK.key] = PATTERN_TRACK;
 
 // Pseudo-lesson prefix understood by getAllVocab, e.g. "__trk:hsk2__".
 const TRK_FILTER = '__trk:';
@@ -3580,9 +3715,24 @@ function renderPickUp(working, workingStats) {
 function renderPatterns() {
   const el = document.getElementById('patternsBody');
   if (!el) return;
+  lesBuild();
 
   const byChar = {};
   uniqueVocab(getAllVocab('all')).forEach(v => { byChar[v.char] = v; });
+
+  const steps = lesPatternSteps();
+  const doneSteps = steps.filter(lesStepDone).length;
+
+  const bar = `
+    <div class="pat-toolbar">
+      <div class="pat-toolbar-text">
+        <strong>${doneSteps} of ${steps.length}</strong> pattern steps done
+      </div>
+      <div class="lvl-head-actions">
+        <button class="btn btn-ghost lvl-mini-btn" onclick="lesDrillTrack('pattern')">🃏 Drill all</button>
+        <button class="btn btn-ghost lvl-mini-btn" onclick="lesQuizTrack('pattern')">✏️ Quiz all</button>
+      </div>
+    </div>`;
 
   const html = PATTERN_GROUPS.map(([label, ws]) => {
     const words = String(ws).split(/\s+/).filter(Boolean)
@@ -3591,6 +3741,12 @@ function renderPatterns() {
       // not here, so it is not repeated as an example of a shape.
       .filter(v => hskTag(v.char).kind === 'pattern');
     if (!words.length) return '';
+
+    const n = PATTERN_NOTES[label] || {};
+    const mine = lesPatternSteps(label);
+    const allDone = mine.length > 0 && mine.every(lesStepDone);
+    const first = mine[0];
+
     const chips = words.map(v => `
       <div class="word-chip" onclick="speakChinese('${esc(v.char)}',event)" title="Click to hear">
         ${fbAddBtn(v.char, v.pinyin, v.meaning, v.lessonId, 'wc-fb-btn')}
@@ -3598,17 +3754,33 @@ function renderPatterns() {
         <span class="wc-pinyin">${esc(v.pinyin)}</span>
         <span class="wc-meaning">${esc(v.meaning)}</span>
       </div>`).join('');
+
+    // Too few examples to drill is said plainly rather than left as a missing
+    // button you have to work out the reason for.
+    const action = first
+      ? `<button class="btn btn-ghost lvl-mini-btn" onclick="lesGotoStep('${esc(first.id)}')">
+           ${allDone ? '✓ Practise again' : 'Practise →'}${mine.length > 1 ? ` <span class="pat-parts">${mine.length} parts</span>` : ''}
+         </button>`
+      : `<span class="pat-nodrill">too few examples to drill</span>`;
+
     return `
-      <section class="imm-group">
+      <section class="imm-group pat-group${allDone ? ' done' : ''}">
         <div class="imm-group-head">
-          ${esc(label)}
+          ${allDone ? '<span class="pat-tick">✓</span>' : ''}${esc(label)}
           <span class="imm-group-count">${words.length} example${words.length === 1 ? '' : 's'}</span>
+          <span class="pat-spacer"></span>
+          ${action}
         </div>
+        ${n.shape ? `<div class="pat-shape">${esc(n.shape)}</div>` : ''}
+        ${n.note ? `<p class="pat-note">${n.note}</p>` : ''}
+        ${n.watch ? `<p class="pat-note pat-watch"><strong>Watch out:</strong> ${n.watch}</p>` : ''}
         <div class="sentence-words show-meanings">${chips}</div>
       </section>`;
   }).join('');
 
-  el.innerHTML = html || `<div class="empty-state"><div class="es-icon">🧩</div><h3>No patterns yet</h3><p>Import a lesson and the constructions in it show up here.</p></div>`;
+  el.innerHTML = html
+    ? bar + html
+    : `<div class="empty-state"><div class="es-icon">🧩</div><h3>No patterns yet</h3><p>Import a lesson and the constructions in it show up here.</p></div>`;
 }
 
 // ─────────────────────────────────────────────
@@ -4948,7 +5120,7 @@ function populateLessonSelects() {
 
   // Levels are offered wherever you can drill, so "quiz me on HSK 3" is one
   // click from the Levels page and from the filter itself.
-  const levelOpts = TRACKS.map(t => {
+  const levelOpts = [...TRACKS, PATTERN_TRACK].map(t => {
     const n = trackVocab(t.key).length;
     return n ? `<option value="${trackFilter(t.key)}">${t.label} (${n})</option>` : '';
   }).join('');
@@ -5096,7 +5268,44 @@ function lesBuild() {
       }
     });
   });
+
+  // Pattern steps ride on the same player, but hang off the Patterns page
+  // rather than the levels ladder, so they are appended under their own track
+  // key and filtered out of the Levels map.
+  const byChar = {};
+  pool.forEach(v => { byChar[v.char] = v; });
+  PATTERN_GROUPS.forEach(([label, ws], gi) => {
+    const words = String(ws).split(/\s+/).filter(Boolean)
+      .map(w => byChar[w]).filter(Boolean)
+      .filter(v => hskTag(v.char).kind === 'pattern');
+    if (words.length < PATTERN_MIN_DRILL) return;
+    const chunks = Math.ceil(words.length / LES_DECK);
+    for (let c = 0; c < chunks; c++) {
+      const slice = words.slice(c * LES_DECK, (c + 1) * LES_DECK);
+      lesData.push({
+        id: `pat_${gi}_${c}`,                // stable completion key
+        trackKey: PATTERN_TRACK.key,
+        patternLabel: label,
+        unit: PATTERN_TRACK.label,
+        unitSub: PATTERN_TRACK.sub,
+        title: label + (chunks > 1 ? ` · ${c + 1} of ${chunks}` : ''),
+        sub: slice.map(v => v.char).join('  '),
+        cards: slice.map(v => ({
+          front: v.char, back: v.pinyin, eng: v.meaning,
+          answer: v.meaning, audio: v.char,
+        })),
+      });
+    }
+  });
   return lesData;
+}
+
+// The Levels page only ever shows the HSK ladder plus your own words and names;
+// pattern steps live on their own page and must not inflate its progress count.
+function lesLevelSteps() { return lesData.filter(s => s.trackKey !== PATTERN_TRACK.key); }
+function lesPatternSteps(label) {
+  return lesData.filter(s => s.trackKey === PATTERN_TRACK.key
+    && (label === undefined || s.patternLabel === label));
 }
 
 // A step counts as done once its quiz is passed, but also once every word in it
@@ -5195,8 +5404,9 @@ function lesQuizTrack(key) {
 
 function lesRenderMap() {
   const map = document.getElementById('les-map');
-  const doneCount = lesData.filter(lesStepDone).length;
-  const total = lesData.length;
+  const levelSteps = lesLevelSteps();
+  const doneCount = levelSteps.filter(lesStepDone).length;
+  const total = levelSteps.length;
   document.getElementById('lesProgressDone').style.width = total ? `${(doneCount / total) * 100}%` : '0%';
   document.getElementById('lesProgressLabel').textContent = `${doneCount} of ${total} steps complete`;
 
@@ -5255,6 +5465,16 @@ function lesCloseLesson() {
   lesRenderMap();
 }
 
+// Leaving a step goes back where you came from. The player is physically inside
+// the Levels view, so without this a pattern step dumps you on the HSK ladder,
+// which does not list the step you were just on.
+function lesExitPlayer() {
+  const s = lesPlayer ? lesData[lesPlayer.idx] : null;
+  const toPatterns = !!s && s.trackKey === PATTERN_TRACK.key;
+  lesCloseLesson();
+  if (toPatterns) showView('patterns');
+}
+
 function lesOpen(i) {
   const s = lesData[i];
   if (!s || !lesUnlocked(i)) return;
@@ -5264,6 +5484,14 @@ function lesOpen(i) {
   document.getElementById('lesPlayerTitle').textContent = s.unit;
   document.getElementById('lesPlayerSub').textContent =
     [s.title, s.unitSub].filter(Boolean).join(' · ');
+  // The player is housed in the Levels view, so a pattern step would otherwise
+  // sit under a topbar and a highlighted nav item that both say "Levels".
+  if (s.trackKey === PATTERN_TRACK.key) {
+    document.getElementById('topbarTitle').textContent = VIEW_META.patterns.title;
+    document.getElementById('topbarSub').textContent = VIEW_META.patterns.sub;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('nav-patterns')?.classList.add('active');
+  }
   document.getElementById('les-teach-body').innerHTML = lesTeachHtml(s);
   lesGoto('learn');
   document.querySelector('.content')?.scrollTo?.(0, 0);
@@ -5275,6 +5503,21 @@ function lesTeachHtml(s) {
   ).join('');
   const known = s.cards.filter(c => fcLearned.has(`${c.front}|${c.back}`)).length;
   const track = TRACK_BY_KEY[s.trackKey];
+
+  // A pattern step teaches a shape, so the point of this phase is the rule, not
+  // the word list. The examples below it are what the rule produced in your own
+  // lessons — the words are the evidence, not the lesson.
+  if (s.trackKey === PATTERN_TRACK.key) {
+    const n = PATTERN_NOTES[s.patternLabel] || {};
+    return `
+      <h3>${esc(s.patternLabel)}</h3>
+      ${n.shape ? `<div class="pat-shape">${esc(n.shape)}</div>` : ''}
+      ${n.note ? `<p>${n.note}</p>` : ''}
+      ${n.watch ? `<p class="pat-watch"><strong>Watch out:</strong> ${n.watch}</p>` : ''}
+      <p>Your lessons give ${s.cards.length} example${s.cards.length === 1 ? '' : 's'} of it${known ? `, of which you have marked <strong>${known}</strong> learned` : ''}:</p>
+      <ul>${samples}</ul>
+      <p>The cards drill the examples. What you actually want is the shape, so that a word you have never seen slots straight into it.</p>`;
+  }
   const where = track && track.kind === 'hsk'
     ? `These are the <strong>${esc(s.title.replace(/ · .*/, '').toLowerCase())}</strong> you have met at <strong>${esc(track.label)}</strong>.`
     : `These are <strong>${esc(track ? track.label.toLowerCase() : 'words')}</strong> from your own lessons — no HSK list covers them.`;
@@ -5399,19 +5642,24 @@ function lesFinishQuiz() {
   const pct = q.questions.length ? q.score / q.questions.length : 0;
   const passed = pct >= LES_PASS;
   if (passed && !lesDone.has(s.id)) { lesDone.add(s.id); lesSaveDone(); }
-  const nextIdx = lesPlayer.idx + 1;
-  const hasNext = nextIdx < lesData.length;
+  // Stay on the same side of the app. lesData holds the level ladder and the
+  // pattern steps in one array, so a plain idx+1 would walk you off the end of
+  // Names & places straight into 太…了.
+  const isPat = s.trackKey === PATTERN_TRACK.key;
+  const nextIdx = lesData.findIndex((x, i) =>
+    i > lesPlayer.idx && (x.trackKey === PATTERN_TRACK.key) === isPat);
+  const hasNext = nextIdx >= 0;
   document.getElementById('lesQuizWrap').innerHTML = `
     <div class="les-result ${passed ? 'pass' : 'fail'}">
       <div class="les-result-score">${Math.round(pct * 100)}%</div>
       <div class="les-result-msg">${passed
-        ? `You scored ${q.score}/${q.questions.length}. Step complete!${hasNext ? ' The next step is unlocked.' : ' You\'ve reached the end of the path — nicely done.'}`
+        ? `You scored ${q.score}/${q.questions.length}. Step complete!${hasNext ? '' : (isPat ? ' That is the last pattern — nicely done.' : ' You\'ve reached the end of the levels — nicely done.')}`
         : `You scored ${q.score}/${q.questions.length}. You need ${Math.round(LES_PASS * 100)}% to pass — review the cards and try again.`}</div>
       <div class="les-result-actions">
         ${passed && hasNext ? `<button class="btn btn-primary" onclick="lesOpen(${nextIdx})">Next step →</button>` : ''}
         ${!passed ? `<button class="btn btn-primary" onclick="lesGoto('study')">Review cards</button>` : ''}
         <button class="btn btn-ghost" onclick="lesGoto('quiz')">${passed ? 'Retake quiz' : 'Try again'}</button>
-        <button class="btn btn-ghost" onclick="lesCloseLesson()">Back to path</button>
+        <button class="btn btn-ghost" onclick="lesExitPlayer()">Back</button>
       </div>
     </div>`;
 }
