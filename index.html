@@ -5323,6 +5323,14 @@ async function playSentenceAudio(e, ref, fallbackText) {
     if (currentBlobUrl === playUrl) { URL.revokeObjectURL(playUrl); currentBlobUrl = null; }
     speakChinese(fallbackText);
   });
+  // A missing or unreadable file does not always reject play(); some browsers
+  // only fire this. Without it a clip that 404s is simply silence, which reads
+  // as the app being broken rather than as audio it does not have.
+  a.onerror = () => {
+    if (currentAudio === a) currentAudio = null;
+    if (currentBlobUrl === playUrl) { URL.revokeObjectURL(playUrl); currentBlobUrl = null; }
+    speakChinese(fallbackText);
+  };
   a.onended = () => {
     if (currentAudio === a) currentAudio = null;
     if (currentBlobUrl === playUrl) { URL.revokeObjectURL(playUrl); currentBlobUrl = null; }
@@ -5343,15 +5351,31 @@ function pickBestChineseVoice() {
     const match = zh.find(v => v.name === chosen);
     if (match) return match;
   }
+  // macOS ships a set of novelty Chinese voices — Grandma, Rocko, Flo and the
+  // rest — alongside the one good system voice, Tingting. The old scoring
+  // rewarded names containing "google", "natural", "premium" and so on, which
+  // this machine has none of in Chinese, and then docked Tingting five points.
+  // Everything therefore tied at zero except the good voice, which came last,
+  // so a cartoon won and every word with no rendered clip was read in it.
+  const NOVELTY = /(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bubbles|jester|superstar|trinoids|whisper|wobble|bells|boing|bahh|organ|cellos|zarvox|junior|ralph|albert|bad news|good news|deranged|hysterical|princess)/;
   const score = v => {
     const n = (v.name || '').toLowerCase();
+    const lang = (v.lang || '').toLowerCase().replace('_', '-');
     let s = 0;
+    // Quality tiers, best first. These are real upgrades where they exist.
     if (n.includes('google')) s += 100;
     if (n.includes('natural') || n.includes('neural')) s += 80;
     if (n.includes('premium')) s += 60;
     if (n.includes('enhanced')) s += 40;
     if (/(siri|alex|samantha)/.test(n)) s += 20;
-    if (n.includes('tingting') || n.includes('ting-ting')) s -= 5;
+    // The dependable system voices, so one of them wins a field of novelties.
+    if (/(tingting|ting-ting|meijia|mei-jia|li-mu|yu-shu|han-han)/.test(n)) s += 30;
+    if (NOVELTY.test(n)) s -= 50;
+    // Mandarin, not Cantonese: zh-HK reads these characters in a different
+    // language, which is worse than any voice-quality difference.
+    if (lang.startsWith('zh-cn') || lang.startsWith('zh-hans') || lang.startsWith('zh-cmn')) s += 25;
+    else if (lang.startsWith('zh-tw') || lang.startsWith('zh-hant')) s += 10;
+    else if (lang.startsWith('zh-hk')) s -= 40;
     if (v.localService === false) s += 5;
     return s;
   };

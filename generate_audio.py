@@ -26,6 +26,14 @@ USAGE
   python3 generate_audio.py --dry-run         # just list what would render
   python3 generate_audio.py --force           # re-render even if file exists
 
+  python3 generate_audio.py --local           # no API key, no network
+
+--local renders with macOS's own Tingting voice instead, to <hash>.m4a. It is
+the stopgap for words the paid run has not covered: a word with no clip at all
+falls back to whatever voice the browser picks, which on a Mac with no premium
+Chinese voice installed is a novelty one. A later keyed run replaces every
+local clip with an ElevenLabs one, since .m4a entries are treated as missing.
+
 The default provider is ElevenLabs (chosen for tone-accurate Mandarin). To use
 a different TTS service, replace `synthesize()` — everything else is provider
 agnostic. IMPORTANT for a tonal language: spot-check a few clips by ear; a
@@ -64,8 +72,19 @@ def extract_vocab(html):
     return list(words.items())
 
 
-def clip_name(char):
-    return hashlib.md5(char.encode("utf-8")).hexdigest()[:12] + ".mp3"
+def clip_name(char, local=False):
+    # Same hash either way, so a keyed run can find and replace a local clip.
+    return hashlib.md5(char.encode("utf-8")).hexdigest()[:12] + (".m4a" if local else ".mp3")
+
+
+def synthesize_local(text, path, voice="Tingting"):
+    """macOS `say` -> AAC. Nothing leaves the machine."""
+    import subprocess
+    aiff = path + ".aiff"
+    subprocess.run(["say", "-v", voice, "-o", aiff, text], check=True)
+    subprocess.run(["afconvert", aiff, path, "-d", "aac", "-f", "m4af"],
+                   check=True, capture_output=True)
+    os.remove(aiff)
 
 
 def synthesize(text, api_key, voice_id, model):
@@ -89,6 +108,8 @@ def main():
     ap = argparse.ArgumentParser(description="Render vocab audio for the Learn Path.")
     ap.add_argument("--dry-run", action="store_true", help="list missing clips, don't call the API")
     ap.add_argument("--force", action="store_true", help="re-render clips that already exist")
+    ap.add_argument("--local", action="store_true", help="render with macOS `say` instead of ElevenLabs")
+    ap.add_argument("--voice", default="Tingting", help="macOS voice for --local")
     args = ap.parse_args()
 
     with open(INDEX, encoding="utf-8") as f:
@@ -103,11 +124,17 @@ def main():
 
     todo = []
     for char, pinyin in vocab:
-        fname = clip_name(char)
-        rel = f"audio/vocab/{fname}"
-        manifest[char] = rel                      # ensure every word is mapped
-        if args.force or not os.path.exists(os.path.join(ROOT, rel)):
-            todo.append((char, pinyin, fname))
+        current = manifest.get(char)
+        current_ok = current and os.path.exists(os.path.join(ROOT, current))
+        # A keyed run upgrades a locally rendered clip; a --local run leaves an
+        # ElevenLabs one alone, so the good audio is never traded down.
+        stale_local = bool(current_ok and current.endswith(".m4a") and not args.local)
+        rel = f"audio/vocab/{clip_name(char, args.local)}"
+        if current_ok and not stale_local and not args.force:
+            manifest[char] = current
+            continue
+        manifest[char] = rel
+        todo.append((char, pinyin, os.path.basename(rel)))
 
     print(f"{len(todo)} clip(s) need rendering"
           + (" (--force)" if args.force else "")
@@ -120,11 +147,17 @@ def main():
         _write_manifest(manifest)
         return
 
-    if todo:
+    if todo and args.local:
+        for i, (char, pinyin, fname) in enumerate(todo, 1):
+            rel = f"audio/vocab/{fname}"
+            synthesize_local(char, os.path.join(ROOT, rel), args.voice)
+            print(f"  [{i}/{len(todo)}] {char}  ({pinyin})  ->  {rel}")
+
+    elif todo:
         api_key = os.environ.get("ELEVENLABS_API_KEY")
         if not api_key:
             sys.exit("ERROR: set ELEVENLABS_API_KEY to render audio "
-                     "(or use --dry-run). See the header of this file.")
+                     "(or use --local, or --dry-run). See the header of this file.")
         voice = os.environ.get("ELEVENLABS_VOICE_ID", DEFAULT_VOICE)
         model = os.environ.get("ELEVENLABS_MODEL", DEFAULT_MODEL)
 
@@ -147,8 +180,16 @@ def main():
 
 
 def _write_manifest(manifest):
+    # Only ever map a word to a clip that is actually on disk. The page treats
+    # any manifest entry as "there is audio for this", so a path written ahead
+    # of its file — which --dry-run used to do for every missing word — turns a
+    # silent fallback into a 404 and no sound at all.
+    real = {c: p for c, p in manifest.items() if os.path.exists(os.path.join(ROOT, p))}
+    dropped = len(manifest) - len(real)
+    if dropped:
+        print(f"  ({dropped} word(s) left out of the manifest: no clip rendered yet)")
     with open(MANIFEST, "w", encoding="utf-8") as f:
-        json.dump(manifest, f, ensure_ascii=False, indent=0, sort_keys=True)
+        json.dump(real, f, ensure_ascii=False, indent=0, sort_keys=True)
 
 
 if __name__ == "__main__":
