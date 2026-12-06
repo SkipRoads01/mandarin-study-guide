@@ -4479,7 +4479,7 @@ function renderVocab() {
     <div class="vocab-card" onclick="openFlashcardFor('${esc(v.char)}','${esc(v.pinyin)}','${esc(v.lessonId)}',event)"${tipAttrs(v.char, v.pinyin, v.meaning, showMeanings)}>
       ${fbAddBtn(v.char, v.pinyin, v.meaning, v.lessonId)}
       ${levelBadge(v.char)}
-      <div class="vocab-char fc-speak" onclick="speakChinese('${esc(v.char)}',event)" title="Tap to hear">${v.char}</div>
+      <div class="vocab-char fc-speak" onclick="lesPlayCard('${esc(v.char)}',event)" title="Tap to hear">${v.char}</div>
       <div class="vocab-pinyin">${v.pinyin}</div>
       ${showMeanings ? `<div class="vocab-meaning">${v.meaning}</div>` : ''}
     </div>`;
@@ -4678,7 +4678,7 @@ function renderFlashcard() {
   // The Chinese text is the play button — tapping it speaks the word, and a
   // tap anywhere else on the card flips it. speakChinese stops propagation,
   // so the two never fire together.
-  const speak = `onclick="speakChinese('${esc(card.char)}',event)"`;
+  const speak = `onclick="lesPlayCard('${esc(card.char)}',event)"`;
   const mode = state.fcMode;
 
   // Same back in every mode: pinyin, the (speakable) character, the meaning.
@@ -4916,7 +4916,7 @@ function renderFlashcardBook() {
   grid.innerHTML = cards.map(v => `
     <div class="vocab-card" onclick="openFlashcardFor('${esc(v.char)}','${esc(v.pinyin)}','${esc(v.lessonId)}',event,FB_FILTER)">
       <button class="fb-card-remove" onclick="event.stopPropagation();fbRemove('${esc(v.char)}','${esc(v.pinyin)}')" title="Remove from flashcard book">✕</button>
-      <div class="vocab-char fc-speak" onclick="speakChinese('${esc(v.char)}',event)" title="Tap to hear">${v.char}</div>
+      <div class="vocab-char fc-speak" onclick="lesPlayCard('${esc(v.char)}',event)" title="Tap to hear">${v.char}</div>
       <div class="vocab-pinyin">${v.pinyin}</div>
       <div class="vocab-meaning">${v.meaning}</div>
     </div>`).join('');
@@ -4995,7 +4995,7 @@ function renderQuizQuestion() {
   // The character on the prompt speaks when tapped, the same as a flashcard.
   // On the two prompts that withhold the character there is nothing to speak
   // yet — the options take over that job once the answer is in.
-  const speak = `class="quiz-q-char quiz-speak" onclick="speakChinese('${esc(q.item.char)}',event)" title="Tap to hear"`;
+  const speak = `class="quiz-q-char quiz-speak" onclick="lesPlayCard('${esc(q.item.char)}',event)" title="Tap to hear"`;
   let promptHtml = '';
   if (type === 'char-to-meaning') {
     promptHtml = `<div ${speak}>${q.item.char}</div><div class="quiz-q-pinyin">${q.item.pinyin}</div><div class="quiz-q-prompt">What does this mean?</div>`;
@@ -5047,7 +5047,7 @@ function checkAnswer(btn, charVal) {
     const opt = byChar[bChar];
     b.classList.add('answered');
     b.setAttribute('title', 'Tap to hear');
-    b.setAttribute('onclick', opt ? `speakChinese('${esc(opt.char)}',event)` : '');
+    b.setAttribute('onclick', opt ? `lesPlayCard('${esc(opt.char)}',event)` : '');
   });
   if (!correct) btn.classList.add('wrong');
   document.getElementById('quizScoreDisplay').textContent = state.quizScore;
@@ -5088,7 +5088,7 @@ function renderQuizMissed() {
   const allIn = missed.every(m => fbHas(m.char, m.pinyin));
   const rows = missed.map(m => `
     <div class="quiz-missed-row">
-      <span class="quiz-missed-char quiz-speak" onclick="speakChinese('${esc(m.char)}',event)" title="Tap to hear">${m.char}</span>
+      <span class="quiz-missed-char quiz-speak" onclick="lesPlayCard('${esc(m.char)}',event)" title="Tap to hear">${m.char}</span>
       <span class="quiz-missed-text"><span class="quiz-missed-pinyin">${m.pinyin}</span> — ${m.meaning}</span>
       ${quizFbBtn(m)}
     </div>`).join('');
@@ -5182,7 +5182,7 @@ function renderSentences() {
     const wordsHtml = (s.words || []).map(w => {
       const pinyin = w[0] || '', hanzi = w[1] || '', meaning = w[2] || '';
       return `
-      <div class="word-chip" onclick="speakChinese('${esc(hanzi)}',event)"${tipAttrs(hanzi, pinyin, meaning, state.showWordMeanings)} title="Click to hear">
+      <div class="word-chip" onclick="lesPlayCard('${esc(hanzi)}',event)"${tipAttrs(hanzi, pinyin, meaning, state.showWordMeanings)} title="Click to hear">
         ${fbAddBtn(hanzi, pinyin, meaning, s.lessonId, 'wc-fb-btn')}
         <span class="wc-char">${hanzi}</span>
         <span class="wc-pinyin">${pinyin}</span>
@@ -5847,6 +5847,15 @@ async function lesLoadManifest() {
     const res = await fetch('audio/vocab/manifest.json', { cache: 'no-store' });
     if (res.ok) LES_AUDIO = await res.json();
   } catch(e) { /* no generated audio — TTS fallback is used per card */ }
+  // The sound units pick their examples by which words have a clip, and this
+  // fetch usually lands after the first render. Without rebuilding, the first
+  // page you open keeps whatever was chosen while the manifest was empty.
+  if (Object.keys(LES_AUDIO).length && typeof lesData !== 'undefined') {
+    lesBuild();
+    const view = document.querySelector('.view.active')?.id;
+    if (view === 'view-dashboard') renderDashboard();
+    else if (view === 'view-learn' && !lesPlayer) lesRenderMap();
+  }
 }
 
 // ─────────────────────────────────────────────
@@ -5957,8 +5966,11 @@ function pyInitial(py) {
 // The word lists behind each sound unit, drawn from your own vocabulary so the
 // pronunciation practice uses words you have actually met.
 function soundWords(kind) {
+  // Words with a rendered clip come first, so the examples you listen to in a
+  // pronunciation unit are the ones that actually sound like Mandarin.
   const pool = uniqueVocab(getAllVocab('all'))
-    .filter(v => v.char && v.pinyin && v.meaning);
+    .filter(v => v.char && v.pinyin && v.meaning)
+    .sort((a, b) => (LES_AUDIO[b.char] ? 1 : 0) - (LES_AUDIO[a.char] ? 1 : 0));
 
   if (kind === 'all') {
     return [1, 2, 3, 4].map(t => ({
@@ -6337,7 +6349,7 @@ function lesOpen(i) {
 // is one.
 function lesSentenceHtml(s, opts = {}) {
   const chips = s.words.map(w => `
-    <div class="word-chip" onclick="speakChinese('${esc(w.ch)}',event)"${tipAttrs(w.ch, w.py, w.en, true)} title="Click to hear">
+    <div class="word-chip" onclick="lesPlayCard('${esc(w.ch)}',event)"${tipAttrs(w.ch, w.py, w.en, true)} title="Click to hear">
       <span class="wc-char">${esc(w.ch)}</span>
       <span class="wc-pinyin">${esc(w.py)}</span>
       ${opts.gloss ? `<span class="wc-meaning">${esc(w.en)}</span>` : ''}
@@ -6505,6 +6517,21 @@ function lesPlayCard(char, e) {
 
 const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
 
+// Words that have a real rendered clip in audio/vocab/, as against the ones
+// that fall through to whatever voice the browser can muster.
+//
+// A question about how something sounds is only as good as what it plays. The
+// browser's own Mandarin synthesis is not clear enough to tell a second tone
+// from a third by ear, so a tone question drawn from a word with no clip is
+// unanswerable however well you know the word. 298 of the corpus's 681 words
+// are backed by a clip, across all four tones, which is more than enough to
+// draw eight questions from. The fallback is kept for the case where the
+// manifest has not loaded at all, since a short quiz beats no quiz.
+function clipBacked(words) {
+  const have = words.filter(v => LES_AUDIO[v.char]);
+  return have.length >= 8 ? have : words;
+}
+
 function lesBuildChecks(s) {
   const qs = [];
 
@@ -6519,13 +6546,21 @@ function lesBuildChecks(s) {
   }
 
   if (s.kind === 'sound') {
-    const words = s.groups.flatMap(g => g.words);
+    const words = clipBacked(s.groups.flatMap(g => g.words));
     if (s.toneKind === 'all') {
       const names = ['First (high, level)', 'Second (rising)', 'Third (dip, then up)', 'Fourth (falling)'];
       shuffle(words).slice(0, 8).forEach(v => {
-        const t = pyTone(pySyllables(v.pinyin)[0]);
+        const syl = pySyllables(v.pinyin);
+        const t = pyTone(syl[0]);
         if (!t) return;
-        qs.push({ ask: 'Which tone does this start on?', hanzi: v.char, audio: v.char, opts: names, answer: names[t - 1] });
+        // The pinyin is shown stripped of its tone marks. With them it answers
+        // itself; without any pinyin at all you are being asked to identify the
+        // word and its tone at once, which is two questions wearing one coat.
+        qs.push({
+          ask: 'Which tone does this start on?',
+          hanzi: v.char, pinyin: syl.map(x => pyToneMark(x, 0)).join(' '),
+          audio: v.char, opts: names.slice(), answer: names[t - 1],
+        });
       });
       return qs;
     }
@@ -6560,8 +6595,8 @@ function lesBuildChecks(s) {
     }
     // initials
     s.groups.forEach(g => {
-      const others = s.groups.filter(x => x !== g).flatMap(x => x.words);
-      shuffle(g.words).slice(0, 3).forEach(v => {
+      const others = clipBacked(s.groups.filter(x => x !== g).flatMap(x => x.words));
+      shuffle(clipBacked(g.words)).slice(0, 3).forEach(v => {
         const mates = g.words.filter(w => w.char !== v.char);
         if (!mates.length || others.length < 3) return;
         const right = shuffle(mates)[0];
@@ -6659,7 +6694,7 @@ function lesRenderQuiz() {
   if (q.cur >= q.questions.length) { lesFinishQuiz(); return; }
   const item = q.questions[q.cur];
   const speak = item.audio
-    ? `<button class="les-quiz-speak" onclick="speakChinese('${esc(item.audio)}',event)" title="Listen">🔊</button>`
+    ? `<button class="les-quiz-speak" onclick="lesPlayCard('${esc(item.audio)}',event)" title="Listen">🔊</button>`
     : '';
   wrap.innerHTML = `
     <div class="les-quiz-progress">Question ${q.cur + 1} of ${q.questions.length} · Score ${q.score}</div>
