@@ -131,9 +131,11 @@ def main():
         stale_local = bool(current_ok and current.endswith(".m4a") and not args.local)
         rel = f"audio/vocab/{clip_name(char, args.local)}"
         if current_ok and not stale_local and not args.force:
-            manifest[char] = current
             continue
-        manifest[char] = rel
+        # Deliberately not written to the manifest here. A word being re-rendered
+        # usually already has a working clip, and claiming the new path before
+        # the new file exists means an interrupted run — or a dry run — leaves
+        # the word pointing at nothing and silently loses the audio it had.
         todo.append((char, pinyin, os.path.basename(rel)))
 
     print(f"{len(todo)} clip(s) need rendering"
@@ -143,14 +145,13 @@ def main():
     if args.dry_run:
         for char, pinyin, _ in todo:
             print(f"  {char}  ({pinyin})")
-        # Still refresh the manifest so mappings are complete.
-        _write_manifest(manifest)
-        return
+        return   # writes nothing: a dry run must not be able to break playback
 
     if todo and args.local:
         for i, (char, pinyin, fname) in enumerate(todo, 1):
             rel = f"audio/vocab/{fname}"
             synthesize_local(char, os.path.join(ROOT, rel), args.voice)
+            manifest[char] = rel      # only once the file is actually there
             print(f"  [{i}/{len(todo)}] {char}  ({pinyin})  ->  {rel}")
 
     elif todo:
@@ -166,11 +167,14 @@ def main():
                 audio = synthesize(char, api_key, voice, model)
             except urllib.error.HTTPError as e:
                 body = e.read().decode("utf-8", "replace")[:300]
+                _write_manifest(manifest)          # keep what did render
                 sys.exit(f"\nTTS failed on {char!r} (HTTP {e.code}): {body}\n"
-                         f"Manifest not fully written — fix the error and re-run.")
+                         f"Clips rendered so far are saved. Fix the error and re-run; "
+                         f"words not yet reached keep the audio they already had.")
             rel = f"audio/vocab/{fname}"
             with open(os.path.join(ROOT, rel), "wb") as out:
                 out.write(audio)
+            manifest[char] = rel      # only once the file is actually there
             print(f"  [{i}/{len(todo)}] {char}  ({pinyin})  ->  {rel}")
             time.sleep(0.3)                        # gentle on rate limits
 
