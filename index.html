@@ -1738,6 +1738,14 @@ box-shadow: 0 12px 40px var(--shadow-md);
       margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border-light);
     }
     .ex-prompt { font-size: 0.74rem; color: var(--ink-muted); margin-top: 12px; }
+    /* The line this one answers, set back so it reads as context rather than
+       as part of the example. */
+    .ex-ctx {
+      font-size: 0.76rem; color: var(--ink-muted); line-height: 1.5;
+      padding-left: 11px; margin-bottom: 10px;
+      border-left: 2px solid var(--border);
+    }
+    .ex-ctx-cn { font-family: 'Noto Serif SC', serif; font-size: 0.9rem; margin-right: 7px; }
     .ex-card .sentence-words { margin-top: 11px; }
     .ex-none {
       font-size: 0.84rem; color: var(--ink-light); line-height: 1.6;
@@ -5881,10 +5889,24 @@ function sentPoolBuild() {
       audio: s.audio || '',
       type: s.type || 'vocab',
       lessonId: s.lessonId,
+      // A line that opens by agreeing with something is a reply, and makes no
+      // sense without the thing it replies to: 对所以我现在得喝一点茶 reads as
+      // a random 对 followed by a sentence until you know it answers a
+      // question about tomorrow's tryout.
+      opener: OPENERS.has(words[0] ? words[0].ch : ''),
     };
   }).filter(s => s.words.length && s.tr);
+  // The line before it in the same lesson, so a reply can be shown with what
+  // it is replying to rather than stranded.
+  SENT_POOL.forEach((s, i) => {
+    const p = SENT_POOL[i - 1];
+    s.prev = p && p.lessonId === s.lessonId ? p : null;
+  });
   return SENT_POOL;
 }
+
+// Words that start a conversational turn rather than a sentence.
+const OPENERS = new Set(['对', '是的', '是', '那', '嗯', '好', '好的', '对了', '喂']);
 
 // The deepest HSK level any word in the sentence sits at, so a unit can prefer
 // examples at or near its own level rather than ones that happen to match the
@@ -5919,6 +5941,11 @@ function unitExamples(u, limit = 6) {
     if (lv && lv <= u.level + 1) v += 14;
     if (lv && lv > u.level + 2) v -= 10;
     if (s.type === 'dialogue') v += 6;   // real speech beats a drill line
+    // ...but only where it stands on its own. The dialogue bonus was pulling
+    // replies to the top of the list, which is how a unit on 所以 came to lead
+    // with a bare 对. Still eligible, since for some shapes the only examples
+    // are replies — just no longer preferred.
+    if (s.opener) v -= 30;
     return v;
   };
   return hits
@@ -6357,8 +6384,14 @@ function lesSentenceHtml(s, opts = {}) {
   const play = s.audio
     ? `playSentenceAudio(event,'${esc(s.audio)}','${esc(s.text)}')`
     : `speakChinese('${esc(s.text)}',event)`;
+  // Where the example is a reply, lead with what it answers, or its opening 对
+  // reads as noise.
+  const ctx = s.opener && s.prev
+    ? `<div class="ex-ctx"><span class="ex-ctx-cn">${esc(s.prev.text)}</span> ${esc(s.prev.tr)}</div>`
+    : '';
   return `
     <div class="ex-card">
+      ${ctx}
       <div class="ex-head">
         <button class="sentence-audio-btn" onclick="${play}" title="${s.audio ? 'Play the recording' : 'Hear it (synthesised)'}">🔊</button>
         <div class="ex-hanzi">${esc(s.text)}</div>
@@ -6624,7 +6657,7 @@ function lesBuildChecks(s) {
       const blanked = e.words.map((w, wi) => wi === idx ? '▢' : w.ch).join('');
       qs.push({
         ask: 'Which one goes in the gap?',
-        hanzi: blanked, hint: e.tr, audio: e.text,
+        hanzi: blanked, hint: e.tr, audio: e.text, clip: e.audio,
         opts: shuffle([gap, ...confuse.slice(0, 3)]), answer: gap,
       });
     });
@@ -6640,7 +6673,7 @@ function lesBuildChecks(s) {
     if (others.length < 3) return;
     qs.push({
       ask: 'What does this sentence say?',
-      hanzi: e.text, audio: e.text,
+      hanzi: e.text, audio: e.text, clip: e.audio,
       opts: shuffle([e.tr, ...others]), answer: e.tr,
     });
   });
@@ -6693,8 +6726,15 @@ function lesRenderQuiz() {
 
   if (q.cur >= q.questions.length) { lesFinishQuiz(); return; }
   const item = q.questions[q.cur];
+  // A whole sentence has a teacher recording and no entry in the per-word
+  // manifest, so it has to play through playSentenceAudio; lesPlayCard would
+  // find nothing and drop it to browser speech. A single word is the other way
+  // round. Passing everything through lesPlayCard is what made the sentence
+  // questions sound synthesised when a real recording existed all along.
   const speak = item.audio
-    ? `<button class="les-quiz-speak" onclick="lesPlayCard('${esc(item.audio)}',event)" title="Listen">🔊</button>`
+    ? `<button class="les-quiz-speak" onclick="${item.clip
+        ? `playSentenceAudio(event,'${esc(item.clip)}','${esc(item.audio)}')`
+        : `lesPlayCard('${esc(item.audio)}',event)`}" title="Listen">🔊</button>`
     : '';
   wrap.innerHTML = `
     <div class="les-quiz-progress">Question ${q.cur + 1} of ${q.questions.length} · Score ${q.score}</div>
