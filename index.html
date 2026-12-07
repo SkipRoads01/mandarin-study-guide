@@ -2956,7 +2956,7 @@ const LESSON11 = {
   sentenceCount: LESSON11_SENTENCES.length,
   sourceUrl: 'https://pub-3d85ed8223794e9b9dd58caa0dbaea4a.r2.dev/2026-09-09-Joshua_Pritchard-2026.09.09.html',
   images: ['images/Joshua_Pritchard-2026-09-09/0.png', 'images/Joshua_Pritchard-2026-09-09/1.png'],
-  rev: 1,
+  rev: 2,   // sentence 21 had no recording in the export; it now has a rendered clip
 };
 
 const LESSON12_VOCAB = [
@@ -2984,7 +2984,7 @@ const LESSON12_SENTENCES = [
   { id:18, type:'vocab', audio:"audio/Joshua_Pritchard-2026-10-29/17.wav", words:[["lǎobǎn","老板","boss, employer"]], translation:"Boss." },
   { id:19, type:'vocab', audio:"audio/Joshua_Pritchard-2026-10-29/18.wav", words:[["hěn jiǔ","很久","really long time"], ["méi","没","didn't haven't, don't have"], ["qí","骑","to ride"], ["mó tuō chē","摩托车","motorcycle"], ["le","了","past / a change or a new circumstance/done"]], translation:"I haven't ridden a motorcycle in a long time." },
   { id:20, type:'vocab', audio:"audio/Joshua_Pritchard-2026-10-29/19.wav", words:[["yìn dù","印度","India"], ["ān","安","(part of 印度安人, Native American)"], ["rén","人","human, person"]], translation:"Native American." },
-  { id:21, type:'vocab', audio:"", words:[["zhāng xuě","张雪","Zhang Xue (a name)"], ["jī chē","机车","motorbike, scooter"]], translation:"Zhang Xue's motorbike." },
+  { id:21, type:'vocab', audio:"audio/Joshua_Pritchard-2026-09-09/20.mp3", words:[["zhāng xuě","张雪","Zhang Xue (a name)"], ["jī chē","机车","motorbike, scooter"]], translation:"Zhang Xue's motorbike." },
 ];
 
 // Imported from the downloaded review page; this lesson was never published to
@@ -4098,7 +4098,18 @@ function getAllVocab(lessonFilter = 'all') {
 function getAllSentences(lessonFilter = 'all') {
   return Object.values(state.sentences).filter(s =>
     (lessonFilter === 'all' || s.lessonId === lessonFilter)
-  );
+  ).map(s => s.audio ? s : patchSentAudio(s));
+}
+
+// A teacher's export occasionally arrives a recording short, and an imported
+// lesson lives in localStorage where nothing in this file can reach it. Rather
+// than let those sentences drop to the browser's own voice, they get a rendered
+// clip keyed by their text in audio/sentences/manifest.json. Returns the
+// sentence unchanged when there is nothing to patch.
+function patchSentAudio(s) {
+  const text = (s.words || []).map(w => w[1]).join('');
+  const clip = SENT_AUDIO[text];
+  return clip ? { ...s, audio: clip, audioSynth: true } : s;
 }
 
 // ─────────────────────────────────────────────
@@ -5360,12 +5371,16 @@ function pickBestChineseVoice() {
     const match = zh.find(v => v.name === chosen);
     if (match) return match;
   }
-  // macOS ships a set of novelty Chinese voices — Grandma, Rocko, Flo and the
-  // rest — alongside the one good system voice, Tingting. The old scoring
-  // rewarded names containing "google", "natural", "premium" and so on, which
-  // this machine has none of in Chinese, and then docked Tingting five points.
-  // Everything therefore tied at zero except the good voice, which came last,
-  // so a cartoon won and every word with no rendered clip was read in it.
+  // Nothing on this site should ever reach this function. Every one of the 678
+  // vocabulary words has a rendered zh-CN clip, and all 492 sentences have a
+  // recording, so the manifest answers every lookup. What follows is a guard
+  // for the case where the manifest fails to load at all — not a voice choice.
+  //
+  // It still matters that the guard is sane: macOS ships a set of novelty
+  // Chinese voices — Grandma, Rocko, Flo and the rest — and the scoring once
+  // ranked the serviceable system voices last, so a cartoon won. The bonus
+  // below exists to stop that, not because any system voice is good enough to
+  // put in front of you on purpose.
   const NOVELTY = /(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bubbles|jester|superstar|trinoids|whisper|wobble|bells|boing|bahh|organ|cellos|zarvox|junior|ralph|albert|bad news|good news|deranged|hysterical|princess)/;
   const score = v => {
     const n = (v.name || '').toLowerCase();
@@ -5377,7 +5392,7 @@ function pickBestChineseVoice() {
     if (n.includes('premium')) s += 60;
     if (n.includes('enhanced')) s += 40;
     if (/(siri|alex|samantha)/.test(n)) s += 20;
-    // The dependable system voices, so one of them wins a field of novelties.
+    // Plain system voices: dated, but they beat a field of novelties.
     if (/(tingting|ting-ting|meijia|mei-jia|li-mu|yu-shu|han-han)/.test(n)) s += 30;
     if (NOVELTY.test(n)) s -= 50;
     // Mandarin, not Cantonese: zh-HK reads these characters in a different
@@ -5886,6 +5901,7 @@ let lesDone = new Set();   // completed step ids
 let lesData = [];          // built list of guided steps (see lesBuild)
 let lesPlayer = null;      // active-player state
 let LES_AUDIO = {};        // char -> mp3 path, from audio/vocab/manifest.json
+let SENT_AUDIO = {};       // sentence text -> mp3 path, from audio/sentences/manifest.json
 
 function lesLoadDone() {
   try {
@@ -5905,6 +5921,10 @@ async function lesLoadManifest() {
     const res = await fetch('audio/vocab/manifest.json', { cache: 'no-store' });
     if (res.ok) LES_AUDIO = await res.json();
   } catch(e) { /* no generated audio — TTS fallback is used per card */ }
+  try {
+    const res = await fetch('audio/sentences/manifest.json', { cache: 'no-store' });
+    if (res.ok) SENT_AUDIO = await res.json();
+  } catch(e) { /* no patched sentence clips; those sentences fall back */ }
   // The sound units pick their examples by which words have a clip, and this
   // fetch usually lands after the first render. Without rebuilding, the first
   // page you open keeps whatever was chosen while the manifest was empty.
