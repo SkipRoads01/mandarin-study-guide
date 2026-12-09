@@ -1538,45 +1538,6 @@ box-shadow: 0 12px 40px var(--shadow-md);
       max-width: 70ch; margin-bottom: 18px;
     }
     .snap-rows { display: flex; flex-direction: column; gap: 2px; }
-
-    /* Today's history figures. These count what you have done, which is why
-       they are the big type on the page — the old ladder counted what you
-       had not. */
-    .hist-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 10px; margin: 18px 0 16px;
-    }
-    .hist-stat {
-      background: var(--surface2); border: 1px solid var(--border-light);
-      border-radius: var(--r-sm); padding: 14px 16px;
-    }
-    .hist-stat b {
-      display: block; font-family: var(--font-display);
-      font-size: 1.75rem; font-weight: 600; line-height: 1.05; color: var(--ink);
-    }
-    .hist-stat span {
-      display: block; font-size: 0.76rem; color: var(--ink-muted); margin-top: 3px;
-    }
-    .snap-next {
-      font-size: 0.9rem; color: var(--ink-light); line-height: 1.6;
-      padding-top: 14px; border-top: 1px solid var(--border-light);
-    }
-    .snap-next strong { color: var(--ink); font-weight: 600; }
-
-    /* The band tag on a unit row. Deliberately small, grey and unexplained
-       until hovered: it is a hint about ordering, not a score. */
-    .unit-band {
-      flex: none; width: 20px; height: 20px; border-radius: 50%;
-      display: grid; place-items: center;
-      background: var(--surface2); color: var(--ink-muted);
-      font-size: 0.64rem; font-weight: 600; cursor: help;
-    }
-    @media (max-width: 560px) {
-      .hist-stats { grid-template-columns: 1fr; gap: 8px; }
-      .hist-stat { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; }
-      .hist-stat b { font-size: 1.3rem; }
-      .hist-stat span { margin-top: 0; }
-    }
     .snap-row {
       display: grid;
       /* minmax(0,…) on the flexible column so the dots keep their share as the
@@ -1662,7 +1623,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       margin: 0 0 5px 2px;
     }
     .unit-row {
-      display: grid; grid-template-columns: 30px 1fr auto auto;
+      display: grid; grid-template-columns: 30px 1fr auto;
       align-items: center; gap: 12px;
       padding: 11px 13px; margin-bottom: 4px;
       background: var(--surface); border: 1px solid var(--border-light);
@@ -1876,9 +1837,8 @@ box-shadow: 0 12px 40px var(--shadow-md);
       .lvl-head { align-items: flex-start; }
       .lvl-head-actions { width: 100%; }
       .pick-chars { font-size: 1.15rem; }
-      .unit-row { grid-template-columns: 26px 1fr auto; }
+      .unit-row { grid-template-columns: 26px 1fr; }
       .unit-flag { grid-column: 2; text-align: left; margin-top: 4px; }
-      .unit-band { grid-column: 3; grid-row: 1; }
       .idx-row { grid-template-columns: 24px 1fr 52px; }
       .idx-count { display: none; }
       .ex-hanzi.big { font-size: 1.45rem; }
@@ -1903,7 +1863,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       </button>
       <button class="tab" onclick="showView('learn')" id="nav-learn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h5v3H3zM9.5 12h5v9h-5zM16 5h5v16h-5z"/></svg>
-        <span>Toolkit</span>
+        <span>Levels</span>
       </button>
       <button class="tab" onclick="showView('flashcards')" id="nav-flashcards">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="14" rx="2.5"/><path d="M8 3h10.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>
@@ -1970,7 +1930,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
         <div id="pickUpBody"></div>
       </div>
       <div class="dash-card dash-wide">
-        <h3>What you have been doing</h3>
+        <h3>Where you are</h3>
         <div id="snapshotBody"></div>
       </div>
       <div class="dashboard-grid">
@@ -2015,8 +1975,8 @@ box-shadow: 0 12px 40px var(--shadow-md);
           <option value="all">All Lessons</option>
         </select>
         <select class="filter-select" id="vocabGroup" onchange="setVocabGroupBy(this.value)">
+          <option value="level">Group by HSK level</option>
           <option value="type">Group by type</option>
-          <option value="level">Group by usual level</option>
           <option value="lesson">Group by lesson</option>
           <option value="none">No grouping</option>
         </select>
@@ -2168,10 +2128,9 @@ box-shadow: 0 12px 40px var(--shadow-md);
       <!-- HOME / MAP -->
       <div id="les-home">
         <div class="les-intro">
-          <h2>Your toolkit</h2>
-          <p>The pieces of Mandarin you have met, taught with sentences from your own lessons. Nothing is locked and nothing is a syllabus — work through whatever is useful, in any order. Small numbers on the right are a rough guide to how early something usually comes up; they are not a test to pass.</p>
+          <h2>Levels</h2>
+          <p>Each HSK level holds the sounds, the structures and the things you can say at that level, with the vocabulary they need at the bottom. Nothing is locked. A unit is ticked off when you pass its check at 70%. If you already have a level, say so and it ticks off whole.</p>
           <div class="les-progress-row">
-            <button class="btn btn-ghost" style="padding:6px 14px;font-size:0.76rem" onclick="lesMarkKnown(event)">Already know the basics?</button>
             <button class="btn btn-ghost" style="padding:6px 14px;font-size:0.76rem" onclick="lesResetAll()">Untick everything</button>
           </div>
         </div>
@@ -3620,8 +3579,8 @@ const SYLLABUS = [
   },
   {
     id: 'wd_1', level: 1, kind: 'words',
-    title: 'Words for everyday basics',
-    gist: 'The words behind everyday basics, by type.',
+    title: 'The words this level needs',
+    gist: 'Your HSK 1 vocabulary, by type.',
   },
 
   // ── HSK 2 ──────────────────────────────────────────────────────────────
@@ -3714,8 +3673,8 @@ const SYLLABUS = [
   },
   {
     id: 'wd_2', level: 2, kind: 'words',
-    title: 'Words for getting around',
-    gist: 'The words behind getting around, by type.',
+    title: 'The words this level needs',
+    gist: 'Your HSK 2 vocabulary, by type.',
   },
 
   // ── HSK 3 ──────────────────────────────────────────────────────────────
@@ -3856,8 +3815,8 @@ const SYLLABUS = [
   },
   {
     id: 'wd_3', level: 3, kind: 'words',
-    title: 'Words for daily life in detail',
-    gist: 'The words behind daily life in detail, by type.',
+    title: 'The words this level needs',
+    gist: 'Your HSK 3 vocabulary, by type.',
   },
 
   // ── HSK 4 ──────────────────────────────────────────────────────────────
@@ -3927,8 +3886,8 @@ const SYLLABUS = [
   },
   {
     id: 'wd_4', level: 4, kind: 'words',
-    title: 'Words for opinions and ideas',
-    gist: 'The words behind opinions and ideas, by type.',
+    title: 'The words this level needs',
+    gist: 'Your HSK 4 vocabulary, by type.',
   },
 
   // ── HSK 5 ──────────────────────────────────────────────────────────────
@@ -3943,15 +3902,15 @@ const SYLLABUS = [
   },
   {
     id: 'wd_5', level: 5, kind: 'words',
-    title: 'Words that are formal or written',
-    gist: 'The words behind formal and written, by type.',
+    title: 'The words this level needs',
+    gist: 'Your HSK 5 vocabulary, by type.',
   },
 
   // ── HSK 6 ──────────────────────────────────────────────────────────────
   {
     id: 'wd_6', level: 6, kind: 'words',
-    title: 'Advanced words',
-    gist: 'The words behind advanced, by type.',
+    title: 'The words this level needs',
+    gist: 'Your HSK 6 vocabulary, by type.',
   },
 ];
 
@@ -3976,13 +3935,13 @@ const HSK_SIZES = { 1: 150, 2: 150, 3: 300, 4: 600, 5: 1300, 6: 2500 };
 // are the yardstick that answers "where am I"; the last two hold the words no
 // HSK list covers, so they are shown but never gate anything.
 const TRACKS = [
-  { key: 'hsk1', label: 'Everyday basics',      sub: 'the first words anyone picks up',     kind: 'hsk', level: 1 },
-  { key: 'hsk2', label: 'Getting around',       sub: 'small talk and daily business',       kind: 'hsk', level: 2 },
-  { key: 'hsk3', label: 'Daily life in detail', sub: 'saying more about more things',       kind: 'hsk', level: 3 },
-  { key: 'hsk4', label: 'Opinions and ideas',   sub: 'abstractions, and talking about them', kind: 'hsk', level: 4 },
-  { key: 'hsk5', label: 'Formal and written',   sub: 'register you read more than you say', kind: 'hsk', level: 5 },
-  { key: 'hsk6', label: 'Advanced vocabulary',  sub: 'the long tail',                       kind: 'hsk', level: 6 },
-  { key: 'own',  label: 'Your own words', sub: 'Skating, photography, food, health — the words that are yours', kind: 'own' },
+  { key: 'hsk1', label: 'HSK 1', sub: 'Everyday basics',           kind: 'hsk', level: 1 },
+  { key: 'hsk2', label: 'HSK 2', sub: 'Getting around, small talk', kind: 'hsk', level: 2 },
+  { key: 'hsk3', label: 'HSK 3', sub: 'Daily life in detail',      kind: 'hsk', level: 3 },
+  { key: 'hsk4', label: 'HSK 4', sub: 'Opinions and abstractions', kind: 'hsk', level: 4 },
+  { key: 'hsk5', label: 'HSK 5', sub: 'Formal and written register', kind: 'hsk', level: 5 },
+  { key: 'hsk6', label: 'HSK 6', sub: 'Advanced vocabulary',       kind: 'hsk', level: 6 },
+  { key: 'own',  label: 'Your own words', sub: 'Skating, photography, food, health — not on any HSK list', kind: 'own' },
   { key: 'name', label: 'Names & places', sub: 'Proper nouns from your lessons', kind: 'name' },
 ];
 
@@ -4138,8 +4097,8 @@ function patchSentAudio(s) {
 // ─────────────────────────────────────────────
 
 const VIEW_META = {
-  dashboard: { title: 'Today', sub: 'What you have been doing, and something to try next' },
-  learn: { title: 'Your toolkit', sub: 'Sounds, structures and the things you can say' },
+  dashboard: { title: 'Today', sub: 'Where you are, and one thing to do' },
+  learn: { title: 'Levels', sub: 'What each HSK level is made of' },
   patterns: { title: 'Patterns', sub: 'Every structure, and the level it belongs to' },
   vocabulary: { title: 'All Words', sub: 'Every word you have met, however you want it sorted' },
   flashcards: { title: 'Flashcards', sub: 'Practice character recall with flip cards' },
@@ -4275,56 +4234,53 @@ function renderDashboard() {
 // the size of the collection rather than how far through the language you are.
 // A level now reads by what it is made of: its sounds, structures and the
 // things you can say with them, and how many of those you have worked through.
-// What you have been doing — not where you sit on a test ladder.
-//
-// This used to be six HSK rows, and with nothing ticked off all six read
-// "Not started", which is a strange thing to tell someone who has been having
-// lessons for a year. You are not starting from scratch and you are not sitting
-// the exam, so the measure is your own history: lessons behind you, words met,
-// shapes your teacher has actually used.
 function renderSnapshot() {
   const el = document.getElementById('snapshotBody');
   if (!el) return;
 
-  const lessons = Object.values(state.lessons)
-    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  if (!lessons.length) {
+  const levels = lesLevels();
+  if (!levels.length) {
     el.innerHTML = `<p class="snap-verdict">Nothing imported yet — add a lesson in the Lesson Archive and this fills in.</p>`;
     return;
   }
 
-  const words = uniqueVocab(getAllVocab('all')).filter(v => v.char);
-  const sentences = getAllSentences('all').length;
-  const seen = lesData.filter(s => s.kind !== 'words' && s.examples && s.examples.length).length;
-  const first = lessons[0].date, last = lessons[lessons.length - 1].date;
-  const months = (() => {
-    const a = new Date(first), b = new Date(last);
-    const m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
-    return m;
-  })();
-  const span = months >= 12
-    ? `${Math.floor(months / 12)} year${months >= 24 ? 's' : ''}${months % 12 ? ` and ${months % 12} month${months % 12 === 1 ? '' : 's'}` : ''}`
-    : `${Math.max(months, 1)} month${months === 1 ? '' : 's'}`;
+  const working = lesWorkingLevel();
+  const states = levels.map(l => ({ l, st: lesLevelState(l.units) }));
+  const solid = states.filter(x => x.st.cls === 'full' || x.st.cls === 'most');
+  const anyDone = states.some(x => x.st.done);
 
-  const stat = (n, label) => `<div class="hist-stat"><b>${n}</b><span>${label}</span></div>`;
+  let verdict;
+  if (!anyDone) {
+    verdict = `Nothing ticked off yet, so every level below reads as untouched. If you already have a level, say so with <strong>I have this level</strong> on the <strong>Levels</strong> page.`;
+  } else {
+    verdict = solid.length
+      ? `Through <strong>${esc(solid[solid.length - 1].l.label)}</strong>, working in <strong>${esc(working.label)}</strong>.`
+      : `Working in <strong>${esc(working.label)}</strong>.`;
+    const next = lesNextUnit(working);
+    if (next) verdict += ` Next up: ${UNIT_ICON[next.kind]} <strong>${esc(next.title)}</strong>.`;
+  }
 
-  // The one forward-looking line. A suggestion, never a scold.
-  const next = lesNextUnit(lesWorkingLevel());
-  const nudge = next
-    ? `Something you could look at next: ${UNIT_ICON[next.kind]} <strong>${esc(next.title)}</strong> — ${esc(next.gist)}`
-    : `You have been through everything here. Keep it warm with a mixed drill.`;
+  const rows = states.map(({ l, st }) => {
+    const kinds = ['sound', 'structure', 'function', 'words'].map(k => {
+      const us = l.units.filter(u => u.kind === k);
+      if (!us.length) return '';
+      const done = us.filter(lesStepDone).length;
+      return `<span class="snap-kind ${done === us.length ? 'full' : done ? 'part' : ''}"
+                    title="${done} of ${us.length} ${UNIT_KIND_LABEL[k].toLowerCase()} unit${us.length === 1 ? '' : 's'} ticked off">${UNIT_ICON[k]}</span>`;
+    }).join('');
+    const dots = l.units.map(u =>
+      `<span class="lvl-dot ${lesStepDone(u) ? 'on' : ''}" title="${esc(u.title)}"></span>`).join('');
+    return `
+      <div class="snap-row ${l.level === working.level ? 'current' : ''}" onclick="showView('learn')" role="link" tabindex="0"
+           onkeydown="if(event.key==='Enter'){showView('learn')}">
+        <div class="snap-label">${esc(l.label)}${l.level === working.level ? '<span class="snap-now">now</span>' : ''}</div>
+        <div class="snap-dots">${dots}</div>
+        <div class="snap-kinds">${kinds}</div>
+        <div class="snap-state ${st.cls}">${st.word}</div>
+      </div>`;
+  }).join('');
 
-  el.innerHTML = `
-    <p class="snap-verdict">
-      <strong>${lessons.length} lesson${lessons.length === 1 ? '' : 's'}</strong> with your teacher over ${span},
-      the most recent on <strong>${esc(last)}</strong>. Everything below is built from those.
-    </p>
-    <div class="hist-stats">
-      ${stat(words.length, 'words met')}
-      ${stat(sentences, 'sentences recorded')}
-      ${stat(seen, 'structures your lessons use')}
-    </div>
-    <p class="snap-next">${nudge}</p>`;
+  el.innerHTML = `<p class="snap-verdict">${verdict}</p><div class="snap-rows">${rows}</div>`;
 }
 
 // Exactly one suggestion, and it has to be small enough to actually do on a
@@ -4397,7 +4353,7 @@ function renderPatterns() {
         ${bare
           ? `<div class="unit-flag" title="No sentence in your lessons uses this shape">not in your lessons</div>`
           : `<div class="idx-count">${s.examples.length} example${s.examples.length === 1 ? '' : 's'}</div>`}
-        <div class="idx-level" title="Roughly HSK ${s.level} — how early this usually comes up">${s.level}</div>
+        <div class="idx-level">HSK ${s.level}</div>
       </div>`;
   }).join('');
 
@@ -4479,16 +4435,14 @@ function wordType(v) {
 function levelBadge(char) {
   const tag = hskTag(char);
   if (tag.kind === 'hsk') return `<span class="lvl-badge" title="HSK ${tag.level}">${tag.level}</span>`;
-  if (tag.kind === 'own') return `<span class="lvl-badge lvl-badge-own" title="From your own lessons — yours, not anybody's list">★</span>`;
+  if (tag.kind === 'own') return `<span class="lvl-badge lvl-badge-own" title="Your own vocabulary — not on any HSK list">★</span>`;
   if (tag.kind === 'name') return `<span class="lvl-badge lvl-badge-soft" title="Name or place">文</span>`;
   if (tag.kind === 'pattern') return `<span class="lvl-badge lvl-badge-soft" title="Part of a pattern: ${esc(tag.label)}">🧩</span>`;
   return '';
 }
 
 const VOCAB_GROUP_KEY = 'mandarinHub_vocabGroupBy';
-// Grouped by what kind of word it is, not by exam band. The band grouping is
-// still in the dropdown; it is just no longer the first thing you meet.
-let vocabGroupBy = 'type';
+let vocabGroupBy = 'level';
 let vocabOpenGroups = new Set();   // which sections are expanded
 
 function loadVocabGroupBy() {
@@ -6176,7 +6130,7 @@ function lesBuild() {
       id: u.id,
       level: u.level,
       kind: u.kind,
-      unit: UNIT_BAND_LABEL(u.level),
+      unit: `HSK ${u.level}`,
       title: u.title,
       gist: u.gist || '',
       shape: u.shape || '',
@@ -6223,7 +6177,7 @@ function lesBuild() {
   // The words no HSK list covers. They are real words from real lessons, so
   // they get sections of their own under the ladder rather than being dropped.
   [
-    { key: 'own', label: 'Your own words', gist: 'Skating, photography, food, health — the words that are yours', kind: 'own' },
+    { key: 'own', label: 'Your own words', gist: 'Skating, photography, food, health — not on any HSK list', kind: 'own' },
     { key: 'name', label: 'Names & places', gist: 'Proper nouns from your lessons', kind: 'name' },
     { key: 'pattern', label: 'Phrases from your lessons', gist: 'Fragments your teacher used that no level claims', kind: 'pattern' },
   ].forEach(extra => {
@@ -6250,21 +6204,11 @@ function lesBuild() {
 const UNIT_ICON = { sound: '🔈', structure: '🧩', function: '🗣', words: '📚' };
 const UNIT_KIND_LABEL = { sound: 'Sound', structure: 'Structure', function: 'What you can do', words: 'Words' };
 
-// The HSK bands are still how the material is ordered, because "simple things
-// first" is the one genuinely useful thing an exam syllabus gives you. They are
-// no longer how it is *presented*: a band is a plain-English stage, and a unit
-// carries it as a small tag rather than living inside a numbered level.
-const UNIT_BAND_NAME = {
-  1: 'Everyday basics', 2: 'Getting around', 3: 'Daily life in detail',
-  4: 'Opinions and ideas', 5: 'Formal and written', 6: 'Advanced',
-};
-function UNIT_BAND_LABEL(lv) { return UNIT_BAND_NAME[lv] || 'From your own lessons'; }
-
 function lesLevels() {
   const out = [];
   for (let lv = 1; lv <= 6; lv++) {
     const units = lesData.filter(s => s.level === lv);
-    if (units.length) out.push({ level: lv, label: UNIT_BAND_LABEL(lv), units });
+    if (units.length) out.push({ level: lv, label: `HSK ${lv}`, units });
   }
   return out;
 }
@@ -6334,37 +6278,11 @@ function lesQuizLevel(lv) {
 // ticked off, so on a fresh browser every level reads as untouched however long
 // you have been studying. This claims a level you already have in one click,
 // and gives it back the same way.
-// A shortcut for someone who has been learning for a while and does not want to
-// tick off a year of beginner material by hand. The bands are the convenient
-// handle for "the early stuff", which is all they are used for here.
-function lesMarkKnown(event) {
-  if (event) event.stopPropagation();
-  const answer = prompt(
-    'Tick off the early material you are already comfortable with.\n\n' +
-    'Enter how far to tick: 1, 2 or 3.\n' +
-    '(These are the usual beginner bands. It only saves you clicking; ' +
-    'untick any of it from the unit itself.)', '1');
-  if (answer === null) return;
-  const upto = parseInt(answer, 10);
-  if (!(upto >= 1 && upto <= 6)) { alert('Enter a number from 1 to 6.'); return; }
-  const units = lesData.filter(s => s.level <= upto && s.level !== 99);
-  const undone = units.filter(u => !lesDone.has(u.id));
-  if (!undone.length) { alert('All of that is already ticked off.'); return; }
-  if (!confirm(`Tick off ${undone.length} unit${undone.length === 1 ? '' : 's'} and mark their words known?`)) return;
-  undone.forEach(u => lesDone.add(u.id));
-  units.filter(u => u.kind === 'words').forEach(u =>
-    u.cards.forEach(c => fcLearned.add(`${c.front}|${c.back}`)));
-  saveFcLearned();
-  lesSaveDone();
-  lesBuild();
-  lesRenderMap();
-}
-
 function lesMarkLevel(lv, event) {
   if (event) event.stopPropagation();
   const units = lesData.filter(s => s.level === lv);
   if (!units.length) return;
-  const label = lv === 99 ? 'these' : UNIT_BAND_LABEL(lv);
+  const label = lv === 99 ? 'these' : `HSK ${lv}`;
   const undone = units.filter(u => !lesDone.has(u.id));
 
   if (!undone.length) {
@@ -6415,46 +6333,42 @@ function lesRenderMap() {
           <div class="unit-gist">${esc(s.gist)}</div>
         </div>
         ${bare ? `<div class="unit-flag" title="No sentence in your lessons uses this shape">not in your lessons</div>` : ''}
-        ${s.level && s.level !== 99
-          ? `<div class="unit-band" title="Roughly HSK ${s.level} — a rough guide to how early this usually comes up, nothing to pass">${s.level}</div>`
-          : ''}
       </div>`;
   };
 
-  // Grouped by what a thing IS, not by which exam band it falls in. Within a
-  // group the order still runs simple to hard, which is the useful part of the
-  // HSK ordering; the band itself is a small tag on the row and nothing more.
-  const GROUPS = [
-    { kind: 'sound',     label: 'Sounds',              blurb: 'Pronunciation, and the things English ears miss' },
-    { kind: 'structure', label: 'Structures',          blurb: 'The shapes sentences are built from' },
-    { kind: 'function',  label: 'Things you can say',  blurb: 'Jobs you can do with those shapes' },
-    { kind: 'words',     label: 'Vocabulary',          blurb: 'The words the rest of it leans on' },
-  ];
-
-  let html = GROUPS.map(g => {
-    const us = lesData.filter(s => s.kind === g.kind)
-      .sort((a, b) => (a.level || 99) - (b.level || 99));
-    if (!us.length) return '';
-    const done = us.filter(lesStepDone).length;
-    return `
+  let html = '';
+  levels.forEach(l => {
+    const st = lesLevelState(l.units);
+    const dots = l.units.map(u =>
+      `<span class="lvl-dot ${lesStepDone(u) ? 'on' : ''}" title="${esc(u.title)}"></span>`).join('');
+    html += `
       <div class="lvl-block">
         <div class="lvl-head">
           <div class="lvl-head-text">
-            <div class="lvl-head-title">${UNIT_ICON[g.kind]} ${esc(g.label)}</div>
-            <div class="lvl-dots"><span class="lvl-note">${esc(g.blurb)}${done ? ` · ${done} of ${us.length} worked through` : ''}</span></div>
+            <div class="lvl-head-title">${esc(l.label)}<span class="lvl-state ${st.cls}">${st.word}</span></div>
+            <div class="lvl-dots">${dots}</div>
+          </div>
+          <div class="lvl-head-actions">
+            <button class="btn btn-ghost lvl-mini-btn" onclick="lesMarkLevel(${l.level},event)"
+                    title="Tick off this whole level, if you already have it">${st.cls === 'full' ? '↺ Untick' : '✓ I have this level'}</button>
+            <button class="btn btn-ghost lvl-mini-btn" onclick="lesDrillLevel(${l.level})">🃏 Drill</button>
           </div>
         </div>
-        <div class="unit-group">${us.map(unitRow).join('')}</div>
+        ${['sound', 'structure', 'function', 'words'].map(kind => {
+          const us = l.units.filter(u => u.kind === kind);
+          if (!us.length) return '';
+          return `<div class="unit-group"><div class="unit-group-label">${UNIT_ICON[kind]} ${UNIT_KIND_LABEL[kind]}</div>${us.map(unitRow).join('')}</div>`;
+        }).join('')}
       </div>`;
-  }).join('');
+  });
 
   const extras = lesExtras();
   if (extras.length) {
     html += `<div class="lvl-block">
       <div class="lvl-head">
         <div class="lvl-head-text">
-          <div class="lvl-head-title">📒 From your own lessons</div>
-          <div class="lvl-dots"><span class="lvl-note">Skating, photography, names, places — the words that are yours rather than anybody's list</span></div>
+          <div class="lvl-head-title">Off the HSK lists<span class="lvl-state none">Reference</span></div>
+          <div class="lvl-dots"><span class="lvl-note">Words from your lessons that no level claims</span></div>
         </div>
       </div>
       <div class="unit-group">${extras.map(unitRow).join('')}</div>
@@ -6498,7 +6412,7 @@ function lesOpen(i) {
   document.getElementById('les-player').style.display = 'block';
   document.getElementById('lesPlayerTitle').textContent = s.title;
   document.getElementById('lesPlayerSub').textContent =
-    [UNIT_KIND_LABEL[s.kind], s.level === 99 ? 'from your own lessons' : UNIT_BAND_LABEL(s.level)]
+    [s.level === 99 ? 'Off the HSK lists' : `HSK ${s.level}`, UNIT_KIND_LABEL[s.kind]]
       .filter(Boolean).join(' · ');
   const labels = PHASE_LABELS[s.kind] || PHASE_LABELS.words;
   ['learn', 'study', 'quiz'].forEach((p, pi) => {
