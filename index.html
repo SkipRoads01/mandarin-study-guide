@@ -1533,40 +1533,63 @@ box-shadow: 0 12px 40px var(--shadow-md);
     }
     .pick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
-    .snap-verdict {
-      font-size: 0.88rem; color: var(--ink-light); line-height: 1.65;
-      max-width: 70ch; margin-bottom: 18px;
-    }
     .snap-rows { display: flex; flex-direction: column; gap: 2px; }
+    .dash-empty { font-size: 0.88rem; color: var(--ink-muted); }
 
-    /* The Mandarin itself, big, where three counters used to be. This is the
-       only thing on Today that proves anything, and it proves it by being
-       readable. */
-    .snap-sent {
+    /* ── Today: look something up ─────────────────────────────────────────
+       The front page is a search box first. Thirteen years in, the commonest
+       thing you want from your own notes is to find something in them. */
+    .lookup { max-width: var(--maxw); margin: 0 auto 18px; }
+    .lookup-box { width: 100%; font-size: 0.95rem; }
+    .lookup-results { display: none; margin-top: 10px; }
+    .lookup-results.open {
+      display: block; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 16px;
+    }
+    .lookup-none { font-size: 0.88rem; color: var(--ink-muted); }
+    .lookup-sec + .lookup-sec { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-light); }
+    .lookup-sec-head {
+      font-size: 0.64rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px;
+    }
+    .lookup-words { display: flex; flex-wrap: wrap; gap: 7px; }
+    .lookup-sent {
+      padding: 8px 0; cursor: pointer; border-bottom: 1px solid var(--border-light);
+    }
+    .lookup-sent:last-child { border-bottom: 0; }
+    .lookup-sent:hover .ls-hz { color: var(--red); }
+    .ls-hz { font-family: var(--font-hz); font-size: 1.05rem; color: var(--ink); }
+    .ls-en { font-size: 0.8rem; color: var(--ink-muted); margin-top: 2px; }
+
+    /* ── Today: work on this ──────────────────────────────────────────────
+       The Chinese first and alone. The pinyin and the English are behind a
+       tap, because reading it yourself is the exercise. */
+    .recall-hz {
+      font-family: var(--font-hz); font-size: 2rem; line-height: 1.5;
+      color: var(--ink); letter-spacing: 0.02em; cursor: pointer;
+      margin: 2px 0 14px;
+    }
+    .recall-hz:hover { color: var(--red); }
+    .recall-veil {
+      display: block; width: 100%; text-align: left;
+      background: var(--surface2); border: 1px dashed var(--border);
+      border-radius: var(--r-sm); padding: 13px 16px; cursor: pointer;
+      font-size: 0.82rem; color: var(--ink-muted); font-family: var(--font-ui);
+      transition: border-color .15s, color .15s;
+    }
+    .recall-veil:hover { border-color: var(--red); color: var(--ink-light); }
+    .recall-open {
       background: var(--surface2); border: 1px solid var(--border-light);
-      border-radius: var(--r-sm); padding: 22px 20px 18px;
-      margin: 4px 0 14px; cursor: pointer; transition: border-color .15s;
+      border-radius: var(--r-sm); padding: 13px 16px;
     }
-    .snap-sent:hover { border-color: var(--red); }
-    .snap-hz {
-      font-family: var(--font-hz); font-size: 1.85rem; line-height: 1.5;
-      color: var(--ink); letter-spacing: 0.02em;
+    .recall-py { font-size: 0.95rem; color: var(--ink-light); }
+    .recall-en { font-size: 0.92rem; color: var(--ink-muted); margin-top: 6px; }
+    .recall-actions, .last-actions {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
     }
-    .snap-py { font-size: 0.92rem; color: var(--ink-light); margin-top: 7px; }
-    .snap-en { font-size: 0.92rem; color: var(--ink-muted); margin-top: 9px; }
-    .snap-hint {
-      font-size: 0.72rem; color: var(--ink-muted); opacity: 0.75; margin-top: 12px;
-    }
-    .snap-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
-    .snap-actions .btn { padding: 6px 14px; font-size: 0.76rem; }
-    @media (max-width: 560px) {
-      .snap-hz { font-size: 1.5rem; }
-    }
-    .snap-next {
-      font-size: 0.9rem; color: var(--ink-light); line-height: 1.6;
-      padding-top: 14px; border-top: 1px solid var(--border-light);
-    }
-    .snap-next strong { color: var(--ink); font-weight: 600; }
+    .recall-actions .btn, .last-actions .btn { padding: 6px 14px; font-size: 0.76rem; }
+    @media (max-width: 560px) { .recall-hz { font-size: 1.6rem; } }
 
     /* The band tag on a unit row. Deliberately small, grey and unexplained
        until hovered: it is a hint about ordering, not a score. */
@@ -1898,9 +1921,9 @@ box-shadow: 0 12px 40px var(--shadow-md);
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
         <span>Today</span>
       </button>
-      <button class="tab" onclick="showView('learn')" id="nav-learn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h5v3H3zM9.5 12h5v9h-5zM16 5h5v16h-5z"/></svg>
-        <span>Toolkit</span>
+      <button class="tab" onclick="showView('sentences')" id="nav-sentences">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-3.3A8.4 8.4 0 1 1 21 11.5z"/></svg>
+        <span>Sentences</span>
       </button>
       <button class="tab" onclick="showView('flashcards')" id="nav-flashcards">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="14" rx="2.5"/><path d="M8 3h10.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>
@@ -1925,7 +1948,10 @@ box-shadow: 0 12px 40px var(--shadow-md);
 <div class="more-sheet" id="moreSheet" role="menu" aria-label="More pages">
   <div class="more-grip"></div>
   <button class="more-item" onclick="showView('patterns')" id="nav-patterns">
-    <span class="more-ic">🧩</span><span>Patterns<small>Every structure, and its level</small></span>
+    <span class="more-ic">🧩</span><span>Patterns<small>Every sentence shape you have met</small></span>
+  </button>
+  <button class="more-item" onclick="showView('learn')" id="nav-learn">
+    <span class="more-ic">📐</span><span>Reference course<small>A standard beginner-to-advanced syllabus, if you ever want to check a gap</small></span>
   </button>
   <button class="more-item" onclick="showView('flashcardbook')" id="nav-flashcardbook">
     <span class="more-ic">📕</span><span>Flashcard Book<small>Words you set aside</small></span>
@@ -1933,9 +1959,6 @@ box-shadow: 0 12px 40px var(--shadow-md);
   </button>
   <button class="more-item" onclick="showView('quiz')" id="nav-quiz">
     <span class="more-ic">✏️</span><span>Quiz<small>Test your vocabulary</small></span>
-  </button>
-  <button class="more-item" onclick="showView('sentences')" id="nav-sentences">
-    <span class="more-ic">💬</span><span>Sentences<small>Lesson sentences, word by word</small></span>
   </button>
   <button class="more-item" onclick="showView('immersion')" id="nav-immersion">
     <span class="more-ic">🎬</span><span>Immersion Work<small>Films, series and podcasts</small></span>
@@ -1961,35 +1984,37 @@ box-shadow: 0 12px 40px var(--shadow-md);
 
     <!-- DASHBOARD -->
     <div class="view active" id="view-dashboard">
-      <div class="dash-card dash-wide pick-card">
-        <h3>Pick up here</h3>
-        <div id="pickUpBody"></div>
+      <div class="lookup">
+        <input class="search-box lookup-box" id="lookupBox" autocomplete="off"
+               placeholder="Look something up — character, pinyin, English, part of a sentence"
+               oninput="renderLookup()">
+        <div class="lookup-results" id="lookupResults"></div>
       </div>
       <div class="dash-card dash-wide">
-        <h3>You already know this one</h3>
-        <div id="snapshotBody"></div>
+        <h3>Work on this</h3>
+        <div id="recallBody"></div>
       </div>
       <div class="dashboard-grid">
         <div class="dash-card">
-          <h3>Keep it warm</h3>
+          <h3 id="lastLessonHead">Your last lesson</h3>
+          <div id="lastLessonBody"></div>
+        </div>
+        <div class="dash-card">
+          <h3>Go further</h3>
           <div class="quick-actions">
-            <button class="quick-btn" onclick="showView('flashcards')">
-              <span class="qicon">🃏</span>
-              <div><div>Flashcard Drill</div><div class="quick-btn-desc">Practice character recall</div></div>
+            <button class="quick-btn" onclick="showView('immersion')">
+              <span class="qicon">🎬</span>
+              <div><div>Immersion Work</div><div class="quick-btn-desc">Films, series and podcasts to work through</div></div>
             </button>
             <button class="quick-btn" onclick="showView('patterns')">
               <span class="qicon">🧩</span>
-              <div><div>Patterns</div><div class="quick-btn-desc">Every structure, in one list</div></div>
+              <div><div>Patterns</div><div class="quick-btn-desc">Every sentence shape you have met</div></div>
             </button>
-            <button class="quick-btn" onclick="showView('sentences')">
-              <span class="qicon">💬</span>
-              <div><div>Review Sentences</div><div class="quick-btn-desc">Read lesson dialogues</div></div>
+            <button class="quick-btn" onclick="showView('quiz')">
+              <span class="qicon">✏️</span>
+              <div><div>Quiz yourself</div><div class="quick-btn-desc">See which words have gone cold</div></div>
             </button>
           </div>
-        </div>
-        <div class="dash-card">
-          <h3>Recent Vocabulary</h3>
-          <div class="recent-words" id="recentWords"></div>
         </div>
       </div>
     </div>
@@ -2161,7 +2186,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       <!-- HOME / MAP -->
       <div id="les-home">
         <div class="les-intro">
-          <p>The pieces of Mandarin you have met, taught with sentences from your own lessons. Nothing is locked and nothing is a syllabus — work through whatever is useful, in any order. Things near the top of each group tend to be the ones that come up earliest.</p>
+          <p>A standard beginner-to-advanced syllabus, each piece shown in sentences from your own lessons. It is here to look things up in and to check the odd gap — not a route anyone expects you to walk. Nothing on the rest of the site is driven by it.</p>
           <div class="les-progress-row">
             <button class="btn btn-ghost" style="padding:6px 14px;font-size:0.76rem" onclick="lesMarkKnown(event)">Already know the basics?</button>
             <button class="btn btn-ghost" style="padding:6px 14px;font-size:0.76rem" onclick="lesResetAll()">Untick everything</button>
@@ -4130,14 +4155,14 @@ function patchSentAudio(s) {
 // ─────────────────────────────────────────────
 
 const VIEW_META = {
-  dashboard: { title: 'Today', sub: 'One thing to pick up, and some Mandarin you already know' },
-  learn: { title: 'Your toolkit', sub: 'Sounds, structures and the things you can say' },
+  dashboard: { title: 'Today', sub: 'Look something up, or work on a sentence' },
+  learn: { title: 'Reference course', sub: 'A standard syllabus, kept for looking things up — not a plan for you to follow' },
   patterns: { title: 'Patterns', sub: 'Every structure you have met, in one list' },
   vocabulary: { title: 'All Words', sub: 'Every word you have met, however you want it sorted' },
   flashcards: { title: 'Flashcards', sub: 'Practice character recall with flip cards' },
   flashcardbook: { title: 'Flashcard Book', sub: 'Words you set aside to learn' },
   quiz: { title: 'Quiz', sub: 'See which words have stuck' },
-  sentences: { title: 'Sentences & Dialogues', sub: 'Review lesson sentences word by word' },
+  sentences: { title: 'Sentences', sub: 'Everything your lessons have covered, word by word' },
   immersion: { title: 'Immersion Work', sub: 'Films, series and podcasts to work through' },
   lessons: { title: 'Lesson Archive', sub: 'Every lesson, and where new ones come in' },
 };
@@ -4237,57 +4262,96 @@ document.addEventListener('keydown', e => {
 // ─────────────────────────────────────────────
 
 function renderDashboard() {
-  // Deliberately corpus-wide: "where am I in Mandarin" is not a question about
-  // any one lesson, so the lesson filter strip does not narrow it.
   lesBuild();
-
-  renderSnapshot();
-  renderPickUp();
-
-  // "Recent" = the selected lesson's words, or (when viewing all) the newest
-  // lesson's. This panel is the one place on Today that still honours the
-  // lesson filter strip, because it is about the material, not about you.
-  let recentPool = getAllVocab(state.activeLesson || 'all');
-  if (!state.activeLesson) {
-    const newest = Object.values(state.lessons)
-      .sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
-    if (newest) recentPool = getAllVocab(newest.id);
-  }
-  const recent = recentPool.slice(0, 20);
-  document.getElementById('recentWords').innerHTML = recent.map(v => `
-    <div class="mini-word-chip" onclick="openFlashcardFor('${jsq(v.char)}','${jsq(v.pinyin)}','${jsq(v.lessonId)}',event)" title="${esc(v.meaning)}">
-      <span class="mini-char">${v.char}</span>
-      <span class="mini-pinyin">${v.pinyin}</span>
-    </div>
-  `).join('');
+  renderRecall();
+  renderLastLesson();
+  renderLookup();
 }
 
-// This card has been a scoreboard twice over: first six HSK rows that all read
-// "Not started", then three big numbers — words met, sentences recorded,
-// structures used. Both measured the size of the collection. Neither is what
-// learning a language feels like, and a tally of 678 words tells you nothing
-// you can say out loud.
+// ── Look something up ───────────────────────────────────────────────────────
 //
-// So it shows a sentence instead. One you have already had in a lesson, in
-// Chinese, out loud if you tap it. The proof is the Mandarin itself.
-let snapSentence = null;
+// First job of four, and the one the site was worst at: everything was filed
+// behind a view. This searches the words and the sentences together, from the
+// front page, and gets out of the way when the box is empty.
+function renderLookup() {
+  const box = document.getElementById('lookupBox');
+  const el = document.getElementById('lookupResults');
+  if (!box || !el) return;
+  const q = box.value.trim().toLowerCase();
+  if (q.length < 1) { el.innerHTML = ''; el.classList.remove('open'); return; }
 
-function renderSnapshot() {
-  const el = document.getElementById('snapshotBody');
+  const words = uniqueVocab(getAllVocab('all')).filter(v =>
+    (v.char || '').toLowerCase().includes(q) ||
+    (v.pinyin || '').toLowerCase().includes(q) ||
+    (v.meaning || '').toLowerCase().includes(q)).slice(0, 14);
+
+  const sents = getAllSentences('all').map(s => {
+    const hz = (s.words || []).map(w => w[1]).join('');
+    const py = (s.words || []).map(w => w[0]).join(' ').toLowerCase();
+    return { s, hz, py };
+  }).filter(({ s, hz, py }) =>
+    hz.toLowerCase().includes(q) || py.includes(q) ||
+    (s.translation || '').toLowerCase().includes(q)).slice(0, 8);
+
+  if (!words.length && !sents.length) {
+    el.innerHTML = `<div class="lookup-none">Nothing in your lessons matches that.</div>`;
+    el.classList.add('open');
+    return;
+  }
+
+  const wordHtml = words.length ? `
+    <div class="lookup-sec">
+      <div class="lookup-sec-head">Words</div>
+      <div class="lookup-words">${words.map(v => `
+        <div class="mini-word-chip" title="${esc(v.meaning)}"
+             onclick="openFlashcardFor('${jsq(v.char)}','${jsq(v.pinyin)}','${jsq(v.lessonId)}',event)">
+          <span class="mini-char">${esc(v.char)}</span>
+          <span class="mini-pinyin">${esc(v.pinyin)}</span>
+        </div>`).join('')}</div>
+    </div>` : '';
+
+  const sentHtml = sents.length ? `
+    <div class="lookup-sec">
+      <div class="lookup-sec-head">Sentences</div>
+      ${sents.map(({ s, hz }) => {
+        const play = s.audio
+          ? `playSentenceAudio(event,'${jsq(s.audio)}','${jsq(hz)}')`
+          : `speakChinese('${jsq(hz)}',event)`;
+        return `
+        <div class="lookup-sent" onclick="${play}" title="Tap to hear it">
+          <div class="ls-hz">${esc(hz)}</div>
+          <div class="ls-en">${esc(s.translation || '')}</div>
+        </div>`;
+      }).join('')}
+    </div>` : '';
+
+  el.innerHTML = wordHtml + sentHtml;
+  el.classList.add('open');
+}
+
+// ── Work on this ────────────────────────────────────────────────────────────
+//
+// A sentence from your own lessons with the pinyin and English covered. You
+// read it first; the answer is one tap away when you want it. This card has
+// been a scoreboard and then a pat on the back — neither is practice.
+let recallSentence = null;
+let recallOpen = false;
+
+function renderRecall() {
+  const el = document.getElementById('recallBody');
   if (!el) return;
 
   const pool = getAllSentences('all').filter(s => (s.words || []).length);
   if (!pool.length) {
-    el.innerHTML = `<p class="snap-verdict">Nothing imported yet — add a lesson in the Lesson Archive and this fills in.</p>`;
+    el.innerHTML = `<p class="dash-empty">Nothing imported yet — add a lesson in the Lesson Archive and this fills in.</p>`;
     return;
   }
-
-  // Keep the same one across re-renders so the card does not reshuffle under
-  // you every time something else on the page updates.
-  if (!snapSentence || !pool.includes(snapSentence)) {
-    snapSentence = pool[Math.floor(Math.random() * pool.length)];
+  if (!recallSentence || !pool.includes(recallSentence)) {
+    recallSentence = pool[Math.floor(Math.random() * pool.length)];
+    recallOpen = false;
   }
-  const s = snapSentence;
+
+  const s = recallSentence;
   const hanzi = (s.words || []).map(w => w[1]).join('');
   const pinyin = (s.words || []).map(w => w[0]).filter(Boolean).join(' ');
   const play = s.audio
@@ -4295,58 +4359,69 @@ function renderSnapshot() {
     : `speakChinese('${jsq(hanzi)}',event)`;
 
   el.innerHTML = `
-    <div class="snap-sent" onclick="${play}" role="button" tabindex="0" title="Tap to hear it"
-         onkeydown="if(event.key==='Enter'){${play}}">
-      <div class="snap-hz">${esc(hanzi)}</div>
-      <div class="snap-py">${esc(pinyin)}</div>
-      <div class="snap-en">${esc(s.translation || '')}</div>
-      <div class="snap-hint">🔊 tap to hear it</div>
-    </div>
-    <div class="snap-actions">
-      <button class="btn btn-ghost" onclick="snapAnother()">Another one</button>
+    <div class="recall-hz" onclick="${play}" title="Tap to hear it">${esc(hanzi)}</div>
+    ${recallOpen
+      ? `<div class="recall-open">
+           <div class="recall-py">${esc(pinyin)}</div>
+           <div class="recall-en">${esc(s.translation || '')}</div>
+         </div>`
+      : `<button class="recall-veil" onclick="recallReveal()">Tap for the pinyin and the English</button>`}
+    <div class="recall-actions">
+      <button class="btn btn-ghost" onclick="${play}">🔊 Hear it</button>
+      <button class="btn btn-ghost" onclick="recallAnother()">Another</button>
       <button class="btn btn-ghost" onclick="showView('sentences')">All sentences</button>
     </div>`;
 }
 
-function snapAnother() {
-  snapSentence = null;
-  renderSnapshot();
-}
+function recallReveal() { recallOpen = true; renderRecall(); }
+function recallAnother() { recallSentence = null; renderRecall(); }
 
-// Exactly one suggestion, and it has to be small enough to actually do on a
-// weeknight. Post-travel this is a maintenance habit, not a course.
-function renderPickUp() {
-  const el = document.getElementById('pickUpBody');
-  if (!el) return;
+// ── Your last lesson ────────────────────────────────────────────────────────
+//
+// The third job: go back over what your teacher just covered. Honours the
+// lesson dropdown if one is set, otherwise it is the newest import.
+function renderLastLesson() {
+  const body = document.getElementById('lastLessonBody');
+  const head = document.getElementById('lastLessonHead');
+  if (!body) return;
 
-  const working = lesWorkingLevel();
-  const unit = lesNextUnit(working);
+  const lesson = state.activeLesson
+    ? state.lessons[state.activeLesson]
+    : Object.values(state.lessons).sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
 
-  if (!unit) {
-    el.innerHTML = `
-      <p class="pick-lead">Every unit is ticked off. Keep it warm with a mixed drill, or add a lesson.</p>
-      <div class="pick-actions">
-        <button class="btn btn-primary" onclick="showView('flashcards')">🃏 Mixed flashcard drill</button>
-        <button class="btn btn-ghost" onclick="showView('lessons')">📋 Add a lesson</button>
-      </div>`;
+  if (!lesson) {
+    body.innerHTML = `<p class="dash-empty">No lessons imported yet.</p>`;
     return;
   }
+  if (head) head.textContent = esc(lesson.title || 'Your last lesson');
 
-  const bookBtn = fbCards.length
-    ? `<button class="btn btn-ghost" onclick="fbStudy()">📕 Flashcard Book</button>`
-    : '';
-  const body = unit.kind === 'words'
-    ? `<div class="pick-chars">${esc(unit.cards.slice(0, 14).map(c => c.front).join('  '))}</div>`
-    : unit.shape ? `<div class="pick-shape">${esc(unit.shape)}</div>` : '';
-
-  el.innerHTML = `
-    <p class="pick-lead">${UNIT_ICON[unit.kind]} <strong>${esc(unit.title)}</strong> — ${esc(UNIT_KIND_LABEL[unit.kind].toLowerCase())} in <strong>${esc(working.label)}</strong>. ${esc(unit.gist)}</p>
-    ${body}
-    <div class="pick-actions">
-      <button class="btn btn-primary" onclick="lesGotoStep('${jsq(unit.id)}')">Start this unit →</button>
-      <button class="btn btn-ghost" onclick="lesDrillLevel(${working.level})">🃏 Drill ${esc(working.label)} words</button>
-      ${bookBtn}
+  const words = getAllVocab(lesson.id).slice(0, 18);
+  body.innerHTML = `
+    <div class="recent-words">${words.map(v => `
+      <div class="mini-word-chip" title="${esc(v.meaning)}"
+           onclick="openFlashcardFor('${jsq(v.char)}','${jsq(v.pinyin)}','${jsq(v.lessonId)}',event)">
+        <span class="mini-char">${esc(v.char)}</span>
+        <span class="mini-pinyin">${esc(v.pinyin)}</span>
+      </div>`).join('')}</div>
+    <div class="last-actions">
+      <button class="btn btn-ghost" onclick="lessonDrill('${jsq(lesson.id)}')">🃏 Drill these</button>
+      <button class="btn btn-ghost" onclick="lessonSentences('${jsq(lesson.id)}')">💬 Its sentences</button>
     </div>`;
+}
+
+// Jump straight into one lesson's material rather than the whole corpus.
+function lessonDrill(id) {
+  const sel = document.getElementById('fcLesson');
+  if (sel) sel.value = id;
+  showView('flashcards');
+  initFlashcards();
+}
+
+function lessonSentences(id) {
+  const sel = document.getElementById('sentenceLesson');
+  if (sel) sel.value = id;
+  showView('sentences');
+  renderSentences();
 }
 
 // ─────────────────────────────────────────────
