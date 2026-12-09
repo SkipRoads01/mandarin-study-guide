@@ -5,214 +5,192 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>汉语 · Mandarin Study Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    /* The palette, type and shapes here mirror the Spanish study site, so the
+       two feel like one pair of tools rather than two unrelated apps. The old
+       variable names are kept and simply repointed, so every rule written
+       against them picks the new look up without being rewritten. */
     :root {
-      --bg: #f4ede0;
-      --surface: #fdf8f0;
-      --surface2: #ede5d4;
-      --ink: #1c0d00;
-      --ink-light: #4a3322;
-      --ink-muted: #8a7060;
-      --red: #b83226;
-      --red-hover: #962a1f;
-      --red-soft: #f5e5e3;
-      --blue: #1a4f72;
-      --gold: #a8780a;
-      --border: #d6c9b0;
-      --border-light: #e8dfd0;
-      --shadow: rgba(28,13,0,0.10);
-      --shadow-md: rgba(28,13,0,0.18);
-      --r: 10px;
-      --r-sm: 6px;
+      --bg: #ddefea;
+      --surface: #ffffff;
+      --surface2: #dcede8;
+      --ink: #122321;
+      --ink-light: #2d4642;
+      --ink-muted: #55706b;
+      --red: #c2410c;          /* the accent — warm against all that green */
+      --red-hover: #9a330a;
+      --red-soft: #fdeee6;
+      --blue: #0f766e;
+      --gold: #b45309;
+      --border: #c2dbd4;
+      --border-light: #d8e9e4;
+      --shadow: rgba(28,25,23,0.05);
+      --shadow-md: rgba(28,25,23,0.10);
+      --r: 16px;
+      --r-sm: 10px;
+
+      /* Spanish-site names, for the rules written fresh below. */
+      --accent: var(--red);
+      --accent-soft: var(--red-soft);
+      --on-accent: #ffffff;
+      --muted: var(--ink-muted);
+      --text: var(--ink);
+      --glow: rgba(240,120,70,.30);
+      --panel-shadow: 0 1px 2px rgba(28,25,23,.04), 0 4px 16px rgba(28,25,23,.05);
+      --ok: #15803d;
+      --ok-soft: #e6f4ea;
+      --font-ui: Inter, system-ui, -apple-system, sans-serif;
+      --font-display: Fraunces, Georgia, serif;
+      --font-hz: 'Noto Serif SC', Georgia, serif;
+      /* One reading column, centred, as on the Spanish site. A little wider
+         than its 760px because the word grids here carry four columns. */
+      --maxw: 880px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--bg);
+      font-family: var(--font-ui);
+      background:
+        radial-gradient(900px 480px at 92% -6%, var(--glow), transparent 70%) no-repeat,
+        radial-gradient(800px 600px at -10% 105%, rgba(20,130,120,.14), transparent 70%) fixed no-repeat,
+        var(--bg);
       color: var(--ink);
       min-height: 100vh;
-      display: flex;
-      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* ── SIDEBAR ─────────────────────────────── */
-    .sidebar {
-      width: 240px;
-      height: 100vh;
-      overflow-y: auto;
-      background: var(--ink);
-      color: #e8d8c4;
-      display: flex;
-      flex-direction: column;
-      padding: 0;
-      flex-shrink: 0;
-      position: relative;
-      z-index: 10;
+    /* ── APP BAR ──────────────────────────────
+       Pill tabs on a desktop, a fixed bottom bar on a phone — the same markup
+       either way. The dark 240px sidebar this replaces was the single most
+       forbidding thing on the page. */
+    .appbar {
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: saturate(1.4) blur(12px);
+      -webkit-backdrop-filter: saturate(1.4) blur(12px);
+      border-bottom: 1px solid var(--border);
     }
+    .appbar-inner {
+      max-width: var(--maxw); margin: 0 auto; padding: 12px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .brand {
+      background: none; border: 0; cursor: pointer; padding: 0;
+      display: inline-flex; align-items: baseline;
+      font-family: var(--font-hz); font-size: 1.5rem; font-weight: 600;
+      color: var(--ink); letter-spacing: 0.02em; line-height: 1;
+    }
+    .brand-dot { color: var(--red); }
+    .brand:hover .brand-hz { color: var(--red); }
+    .brand-hz { transition: color .15s; }
 
-    .sidebar-logo {
-      padding: 24px 20px 20px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      cursor: pointer;
-      transition: background 0.15s;
+    .tabs { display: flex; gap: 2px; }
+    .tab {
+      display: flex; align-items: center; gap: 8px; position: relative;
+      padding: 8px 14px; border-radius: 999px; border: 0; background: none;
+      color: var(--ink-muted); cursor: pointer;
+      font-family: var(--font-ui); font-size: 0.86rem; font-weight: 500;
+      transition: background .15s, color .15s;
     }
-    .sidebar-logo:hover { background: rgba(255,255,255,0.05); }
-    .sidebar-logo:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
-
-    .logo-hanzi {
-      font-family: 'Noto Serif SC', serif;
-      font-size: 2.4rem;
-      font-weight: 700;
-      color: var(--red);
-      line-height: 1;
-      text-shadow: 0 2px 8px rgba(184,50,38,0.4);
-    }
-
-    .logo-text h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1rem;
-      font-weight: 700;
-      color: #f0e4d2;
-      letter-spacing: 0.02em;
-    }
-    .logo-text p {
-      font-size: 0.7rem;
-      color: rgba(255,255,255,0.4);
-      font-weight: 300;
-    }
-
-    .sidebar-nav {
-      padding: 16px 12px;
-      flex: 0 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .nav-section-label {
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.3);
-      padding: 12px 8px 6px;
-    }
-
-    .nav-btn {
-      width: 100%;
-      text-align: left;
-      background: none;
-      border: none;
-      color: rgba(255,255,255,0.6);
-      padding: 9px 12px;
-      border-radius: var(--r-sm);
-      cursor: pointer;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 400;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: all 0.15s;
-    }
-    .nav-btn:hover { background: rgba(255,255,255,0.07); color: #f0e4d2; }
-    .nav-btn.active { background: var(--red); color: #fff; font-weight: 500; }
-    .nav-btn .icon { width: 18px; text-align: center; font-size: 1rem; }
+    .tab:hover { color: var(--ink); background: var(--surface2); }
+    .tab.active { background: var(--ink); color: var(--bg); }
+    .tab svg { display: none; width: 22px; height: 22px; flex: none; }
     .nav-badge {
-      margin-left: auto;
-      min-width: 18px;
-      padding: 1px 5px;
-      border-radius: 9px;
-      background: var(--gold);
-      color: #fff;
-      font-size: 0.62rem;
-      font-weight: 600;
-      text-align: center;
-      line-height: 1.5;
+      min-width: 18px; padding: 0 5px; border-radius: 9px;
+      background: var(--red); color: #fff;
+      font-size: 0.64rem; font-weight: 600; line-height: 18px; text-align: center;
     }
     .nav-badge:empty { display: none; }
 
-    .sidebar-lessons {
-      padding: 12px;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      /* The list grows by a row every lesson and body is overflow:hidden, so
-         without its own scroll the oldest lessons fall off the bottom of the
-         screen with no way to reach them. */
-      flex: 1 1 auto;
-      /* Always keep a few rows usable; on a short screen the sidebar itself
-         scrolls instead of squashing this to a sliver. */
-      min-height: 150px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
+    /* ── MORE SHEET ───────────────────────────── */
+    .more-backdrop {
+      position: fixed; inset: 0; z-index: 45; display: none;
+      background: rgba(18,35,33,.34); opacity: 0; transition: opacity .18s;
     }
-    .sidebar-lessons h4 {
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.3);
-      /* Negative margins pull it out over the list's padding, so rows can't
-         scroll visibly through the strip above it or past its sides. The
-         padding puts the text back where it was. */
-      margin: -12px -12px 0;
-      padding: 18px 16px 8px;
-      position: sticky;
-      top: -12px;
-      background: var(--ink);
-      z-index: 2;
+    body.more-open .more-backdrop { display: block; opacity: 1; }
+    .more-sheet {
+      position: fixed; z-index: 50; right: 22px; top: 64px; width: min(340px, calc(100vw - 32px));
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r); box-shadow: 0 12px 40px rgba(28,25,23,.16);
+      padding: 8px; display: none;
+    }
+    body.more-open .more-sheet { display: block; }
+    .more-grip { display: none; }
+    .more-item {
+      width: 100%; display: flex; align-items: center; gap: 13px;
+      padding: 11px 12px; border: 0; border-radius: var(--r-sm); background: none;
+      cursor: pointer; text-align: left; color: var(--ink);
+      font-family: var(--font-ui); font-size: 0.92rem; font-weight: 500;
+      transition: background .15s;
+    }
+    .more-item:hover { background: var(--surface2); }
+    .more-item.active { background: var(--red-soft); color: var(--red); }
+    .more-item .more-ic { font-size: 1.15rem; width: 24px; text-align: center; flex: none; }
+    .more-item > span:nth-child(2) { flex: 1; min-width: 0; }
+    .more-item small {
+      display: block; font-size: 0.74rem; font-weight: 400;
+      color: var(--ink-muted); margin-top: 1px;
+    }
+
+    /* ── LESSON FILTER STRIP ──────────────────
+       Was a column in the sidebar. It sets the lesson filter every view reads,
+       so it stays reachable rather than moving inside one page. */
+    .lesson-strip {
+      max-width: var(--maxw); margin: 0 auto; padding: 10px 22px 0;
+      display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    .lesson-strip::-webkit-scrollbar { display: none; }
+    .lesson-strip h4 {
+      font-size: 0.64rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-muted);
+      align-self: center; flex: none; margin-right: 2px;
     }
     .lesson-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 8px;
-      border-radius: var(--r-sm);
-      cursor: pointer;
-      transition: background 0.15s;
+      display: inline-flex; align-items: center; gap: 7px; flex: none;
+      padding: 6px 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      cursor: pointer; transition: all .15s;
     }
-    .lesson-chip:hover { background: rgba(255,255,255,0.07); }
-    .lesson-chip.active-lesson { background: rgba(184,50,38,0.25); }
+    .lesson-chip:hover { border-color: var(--ink-muted); }
+    .lesson-chip.active-lesson { background: var(--ink); border-color: var(--ink); }
     .lesson-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
-    .lesson-chip-text { font-size: 0.78rem; color: rgba(255,255,255,0.6); }
-    .lesson-chip.active-lesson .lesson-chip-text { color: #f0e4d2; }
+    .lesson-chip-text { font-size: 0.76rem; font-weight: 500; color: var(--ink-muted); white-space: nowrap; }
+    .lesson-chip.active-lesson .lesson-chip-text { color: var(--bg); }
+    .lesson-chip.active-lesson .lesson-dot { background: var(--bg); }
 
     /* ── MAIN ─────────────────────────────────── */
-    .main {
-      flex: 1;
-      overflow-y: auto;
-      height: 100vh;
-    }
+    .main { display: block; }
 
+    /* The view's own title. No longer a bar across the top of a pane — it is a
+       page heading in the column, the way the Spanish site reads. */
     .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border-light);
-      padding: 14px 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 5;
+      max-width: var(--maxw); margin: 0 auto;
+      padding: 30px 22px 0;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+      background: none; border: 0;
     }
     .topbar-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.3rem;
-      font-weight: 700;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
       color: var(--ink);
     }
-    .topbar-sub { font-size: 0.78rem; color: var(--ink-muted); margin-top: 1px; }
+    .topbar-sub { font-size: 0.92rem; color: var(--ink-muted); margin-top: 4px; }
     .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .topbar-text { min-width: 0; }
 
     .btn {
       padding: 8px 18px;
       border-radius: var(--r-sm);
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       font-size: 0.82rem;
       font-weight: 500;
       cursor: pointer;
@@ -226,7 +204,10 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn:disabled:hover { background: none; border-color: var(--border); }
 
-    .content { padding: 28px 32px; }
+    .content {
+      max-width: var(--maxw); margin: 0 auto;
+      padding: 22px 22px 80px;
+    }
 
     /* ── VIEWS ───────────────────────────────── */
     .view { display: none; }
@@ -247,7 +228,7 @@
       text-align: center;
     }
     .stat-num {
-      font-family: 'Playfair Display', serif;
+      font-family: var(--font-display);
       font-size: 2.2rem;
       font-weight: 700;
       color: var(--red);
@@ -267,7 +248,7 @@
       padding: 22px;
     }
     .dash-card h3 {
-      font-family: 'Playfair Display', serif;
+      font-family: var(--font-display);
       font-size: 1rem;
       margin-bottom: 14px;
       padding-bottom: 10px;
@@ -283,7 +264,7 @@
       border: 1.5px solid var(--border);
       border-radius: var(--r-sm);
       cursor: pointer;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       font-size: 0.85rem;
       font-weight: 500;
       color: var(--ink);
@@ -311,7 +292,7 @@
       transition: all 0.15s;
     }
     .mini-word-chip:hover { border-color: var(--red); background: var(--red-soft); }
-    .mini-char { font-family: 'Noto Serif SC', serif; font-size: 1rem; font-weight: 600; }
+    .mini-char { font-family: var(--font-hz); font-size: 1rem; font-weight: 600; }
     .mini-pinyin { font-size: 0.62rem; color: var(--ink-muted); }
 
     /* ── VOCABULARY ───────────────────────────── */
@@ -328,7 +309,7 @@
       padding: 9px 14px;
       border: 1.5px solid var(--border);
       border-radius: var(--r-sm);
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       font-size: 0.85rem;
       background: var(--surface);
       color: var(--ink);
@@ -342,7 +323,7 @@
       padding: 9px 14px;
       border: 1.5px solid var(--border);
       border-radius: var(--r-sm);
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       font-size: 0.82rem;
       background: var(--surface);
       color: var(--ink);
@@ -370,7 +351,7 @@
       border: 1.5px solid var(--border-light);
       border-radius: var(--r);
       cursor: pointer;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       font-size: 0.9rem;
       font-weight: 500;
       color: var(--ink);
@@ -415,7 +396,7 @@
       box-shadow: 0 6px 20px var(--shadow);
     }
     .vocab-char {
-      font-family: 'Noto Serif SC', serif;
+      font-family: var(--font-hz);
       font-size: 2rem;
       font-weight: 600;
       color: var(--ink);
@@ -581,7 +562,7 @@
       background: none;
       border-radius: 5px;
       cursor: pointer;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       font-size: 0.78rem;
       font-weight: 500;
       color: var(--ink-muted);
@@ -653,8 +634,8 @@
       border: 2px solid var(--border);
     }
     .flashcard-back {
-      background: var(--ink);
-      border: 2px solid transparent;
+      background: linear-gradient(165deg, var(--surface2) 0%, var(--surface) 60%);
+      border: 2px solid var(--border);
       transform: rotateY(180deg);
     }
 
@@ -667,7 +648,7 @@
     }
     .fc-back-pinyin {
       font-size: 1.2rem;
-      color: #f0c080;
+      color: var(--red);
       font-style: italic;
       margin-bottom: 10px;
       font-weight: 500;
@@ -676,12 +657,12 @@
       font-family: 'Noto Sans SC', sans-serif;
       font-size: 2.4rem;
       font-weight: 500;
-      color: #fff;
+      color: var(--ink);
       margin-bottom: 10px;
     }
     .fc-back-meaning {
       font-size: 1rem;
-      color: rgba(255,255,255,0.75);
+      color: var(--ink-light);
       text-align: center;
       line-height: 1.5;
     }
@@ -696,7 +677,7 @@
     }
     .fc-speak:hover { background: rgba(28,13,0,0.06); }
     .fc-speak:active { transform: scale(0.97); }
-    .flashcard-back .fc-speak:hover { background: rgba(255,255,255,0.12); }
+    .flashcard-back .fc-speak:hover { background: rgba(18,35,33,0.07); }
 
     .fc-nav {
       display: flex;
@@ -729,7 +710,7 @@
       font-size: 0.8rem;
       cursor: pointer;
       color: var(--ink-light);
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       transition: all 0.15s;
     }
     .fc-shuffle-btn:hover { border-color: var(--red); color: var(--red); }
@@ -739,7 +720,7 @@
       background: none;
       border: none;
       padding: 4px 8px;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       font-size: 0.75rem;
       color: var(--ink-muted);
       cursor: pointer;
@@ -762,7 +743,7 @@
       padding: 40px 0;
     }
     .quiz-setup h2 {
-      font-family: 'Playfair Display', serif;
+      font-family: var(--font-display);
       font-size: 1.8rem;
       margin-bottom: 8px;
     }
@@ -820,7 +801,7 @@
       gap: 8px;
     }
     .quiz-q-char {
-      font-family: 'Noto Serif SC', serif;
+      font-family: var(--font-hz);
       font-size: 3.5rem;
       font-weight: 600;
     }
@@ -838,7 +819,7 @@
       border-radius: var(--r);
       padding: 14px 16px;
       cursor: pointer;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       font-size: 0.85rem;
       transition: all 0.15s;
       text-align: left;
@@ -892,7 +873,7 @@
       background: var(--surface); border: 1.5px solid var(--border-light);
       border-radius: var(--r); padding: 10px 12px; margin-bottom: 8px;
     }
-    .quiz-missed-char { font-family: 'Noto Serif SC', serif; font-size: 1.3rem; font-weight: 600; }
+    .quiz-missed-char { font-family: var(--font-hz); font-size: 1.3rem; font-weight: 600; }
     .quiz-missed-text { flex: 1; min-width: 0; font-size: 0.82rem; color: var(--ink-light); }
     .quiz-missed-pinyin { color: var(--blue); font-style: italic; }
     .quiz-missed-row .quiz-fb-btn { position: static; flex: none; }
@@ -908,7 +889,7 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       transition: background 0.15s;
       display: none;
     }
@@ -922,7 +903,7 @@
       padding: 40px 0;
     }
     .quiz-score-big {
-      font-family: 'Playfair Display', serif;
+      font-family: var(--font-display);
       font-size: 5rem;
       font-weight: 800;
       color: var(--red);
@@ -943,7 +924,7 @@
       border: 1.5px solid var(--border);
       border-radius: 20px;
       font-size: 0.78rem;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       cursor: pointer;
       background: var(--surface);
       color: var(--ink-muted);
@@ -1081,7 +1062,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       position: relative;
     }
     .word-chip:hover { border-color: var(--red); background: var(--red-soft); }
-    .wc-char { font-family: 'Noto Serif SC', serif; font-size: 1.1rem; font-weight: 600; }
+    .wc-char { font-family: var(--font-hz); font-size: 1.1rem; font-weight: 600; }
     .wc-pinyin { font-size: 0.62rem; color: var(--blue); font-style: italic; }
     .wc-meaning { font-size: 0.58rem; color: var(--ink-muted); max-width: 80px; text-align: center; line-height: 1.3; }
     .show-meanings .wc-meaning { display: block; }
@@ -1111,7 +1092,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       padding: 9px 14px;
       border: 1.5px solid var(--border);
       border-radius: var(--r-sm);
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-ui);
       font-size: 0.82rem;
       background: var(--bg);
       color: var(--ink);
@@ -1196,7 +1177,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       line-height: 1.4;
     }
     .tooltip.show { opacity: 1; transform: translateY(0); }
-    .tooltip-char { font-family: 'Noto Serif SC', serif; font-size: 1.1rem; font-weight: 600; }
+    .tooltip-char { font-family: var(--font-hz); font-size: 1.1rem; font-weight: 600; }
     .tooltip-pinyin { color: #f0c080; font-style: italic; font-size: 0.72rem; }
     .tooltip-meaning { color: rgba(255,255,255,0.75); font-size: 0.72rem; margin-top: 2px; }
 
@@ -1240,37 +1221,6 @@ box-shadow: 0 12px 40px var(--shadow-md);
     .back-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
     .back-btn.hidden { display: none; }
 
-    .menu-toggle {
-      display: none;
-      background: none;
-      border: 1.5px solid var(--border);
-      border-radius: var(--r-sm);
-      color: var(--ink-light);
-      width: 38px;
-      height: 38px;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 1.1rem;
-      flex-shrink: 0;
-      margin-right: 12px;
-      padding: 0;
-    }
-    .menu-toggle:hover { border-color: var(--ink-muted); background: var(--surface2); }
-    .topbar-left { display: flex; align-items: center; flex: 1; min-width: 0; }
-    .topbar-text { min-width: 0; }
-
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      z-index: 20;
-      opacity: 0;
-      transition: opacity 0.25s;
-    }
-    body.sidebar-open .sidebar-backdrop { display: block; opacity: 1; }
-
     /* Responsive */
     @media (max-width: 900px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1283,28 +1233,42 @@ box-shadow: 0 12px 40px var(--shadow-md);
          that cut off bottom content (e.g. Recent Vocabulary) and the rubber-band
          "settle" on release. */
       body { overflow: visible; display: block; min-height: 100dvh; }
-      body.sidebar-open { overflow: hidden; }
-      .main { height: auto; min-height: 100dvh; overflow: visible; }
+      .main { height: auto; min-height: 100dvh; overflow: visible; width: 100%; min-width: 0; }
+      body.more-open { overflow: hidden; }
 
-      .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        height: 100vh;
-        width: 260px;
-        z-index: 30;
-        transform: translateX(-100%);
-        transition: transform 0.25s ease;
-        box-shadow: 0 0 24px rgba(0,0,0,0.35);
-        overflow-y: auto;
+      /* The tab row leaves the header and becomes the bottom bar. A backdrop
+         filter on .appbar would make it the containing block for this, so the
+         header drops its blur here. */
+      .appbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+      .appbar-inner { padding: 11px 16px; }
+      .tabs {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        justify-content: space-around; gap: 0;
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        background: color-mix(in srgb, var(--surface) 94%, transparent);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
       }
-      /* The whole sidebar scrolls here, so the lesson list must not trap a
-         second scroll area inside it. */
-      .sidebar-lessons { flex: 0 0 auto; min-height: auto; overflow-y: visible; }
-      body.sidebar-open .sidebar { transform: translateX(0); }
+      .tab {
+        flex-direction: column; gap: 3px; padding: 6px 0; font-size: 0.66rem;
+        flex: 1; min-width: 0; white-space: nowrap; border-radius: 10px;
+      }
+      .tab svg { display: block; }
+      .tab.active, .tab:hover { background: none; color: var(--red); }
+      .tab .nav-badge { position: absolute; top: 2px; left: 50%; margin-left: 7px; }
 
-      .main { width: 100%; min-width: 0; }
-      .menu-toggle { display: flex; }
+      /* On a phone the sheet is a sheet, not a dropdown. */
+      .more-sheet {
+        right: 0; left: 0; top: auto; bottom: 0; width: auto;
+        border-radius: 20px 20px 0 0; border-bottom: 0;
+        padding: 6px 10px calc(14px + env(safe-area-inset-bottom));
+      }
+      .more-grip {
+        display: block; width: 38px; height: 4px; border-radius: 2px;
+        background: var(--border); margin: 8px auto 10px;
+      }
+      .content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      .lesson-strip { padding-left: 16px; padding-right: 16px; }
 
       .topbar { padding: 12px 14px; }
       .topbar-title { font-size: 1.1rem; }
@@ -1381,39 +1345,40 @@ box-shadow: 0 12px 40px var(--shadow-md);
 
     /* ── GUIDED LEARN PATH ───────────────────── */
     .les-intro {
-      background: linear-gradient(135deg, var(--ink) 0%, #3a1e0c 100%);
-      color: #f0e4d2;
+      background: linear-gradient(170deg, var(--red-soft) 0%, var(--surface) 55%);
+      color: var(--ink);
+      border: 1px solid var(--border);
       border-radius: var(--r);
       padding: 22px 26px;
       margin-bottom: 22px;
-      box-shadow: 0 4px 18px var(--shadow);
+      box-shadow: var(--panel-shadow);
     }
     .les-intro h2 {
-      font-family: 'Playfair Display', serif;
+      font-family: var(--font-display);
       font-size: 1.5rem;
       margin-bottom: 6px;
-      color: #fff;
+      color: var(--ink);
     }
-    .les-intro p { font-size: 0.86rem; color: rgba(255,255,255,0.72); max-width: 60ch; }
+    .les-intro p { font-size: 0.9rem; color: var(--ink-light); max-width: 60ch; }
     .les-progress-row {
       display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap;
     }
     .les-progress-track {
       flex: 1; min-width: 160px; height: 8px; border-radius: 6px;
-      background: rgba(255,255,255,0.15); overflow: hidden;
+      background: var(--surface2); overflow: hidden;
     }
     .les-progress-done { height: 100%; background: var(--red); width: 0%; transition: width 0.4s ease; }
-    .les-progress-label { font-size: 0.78rem; color: rgba(255,255,255,0.8); white-space: nowrap; }
+    .les-progress-label { font-size: 0.78rem; color: var(--ink-muted); white-space: nowrap; }
 
     .les-unit-head {
-      font-family: 'Playfair Display', serif;
+      font-family: var(--font-display);
       font-size: 1.05rem; font-weight: 700; color: var(--ink);
       margin: 26px 0 6px; padding-bottom: 8px;
       border-bottom: 2px solid var(--border);
       display: flex; align-items: baseline; gap: 10px;
     }
     .les-unit-head:first-child { margin-top: 4px; }
-    .les-unit-sub { font-size: 0.74rem; font-weight: 400; color: var(--ink-muted); font-family: 'DM Sans', sans-serif; }
+    .les-unit-sub { font-size: 0.74rem; font-weight: 400; color: var(--ink-muted); font-family: var(--font-ui); }
 
     .les-row {
       display: flex; align-items: center; gap: 14px;
@@ -1443,19 +1408,19 @@ box-shadow: 0 12px 40px var(--shadow-md);
     .les-back-btn {
       background: none; border: 1px solid var(--border); color: var(--ink-light);
       padding: 7px 14px; border-radius: var(--r-sm); cursor: pointer;
-      font-family: 'DM Sans', sans-serif; font-size: 0.8rem; margin-bottom: 16px;
+      font-family: var(--font-ui); font-size: 0.8rem; margin-bottom: 16px;
       transition: all 0.15s;
     }
     .les-back-btn:hover { border-color: var(--red); color: var(--red); }
     .les-player-head { margin-bottom: 16px; }
-    .les-player-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--ink); }
+    .les-player-title { font-family: var(--font-display); font-size: 1.5rem; color: var(--ink); }
     .les-player-sub { font-size: 0.82rem; color: var(--ink-muted); margin-top: 2px; }
 
     .les-tabs { display: flex; gap: 6px; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
     .les-tab {
       background: none; border: none; border-bottom: 2px solid transparent;
       padding: 10px 16px; cursor: pointer; color: var(--ink-muted);
-      font-family: 'DM Sans', sans-serif; font-size: 0.84rem; font-weight: 500;
+      font-family: var(--font-ui); font-size: 0.84rem; font-weight: 500;
       transition: all 0.15s; margin-bottom: -1px;
     }
     .les-tab.active { color: var(--red); border-bottom-color: var(--red); }
@@ -1469,11 +1434,11 @@ box-shadow: 0 12px 40px var(--shadow-md);
       border-radius: var(--r); padding: 26px 30px; max-width: 640px; margin: 0 auto 22px;
       line-height: 1.7;
     }
-    .les-teach h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--ink); margin-bottom: 10px; }
+    .les-teach h3 { font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); margin-bottom: 10px; }
     .les-teach p { font-size: 0.92rem; color: var(--ink-light); margin-bottom: 12px; }
     .les-teach ul { margin: 4px 0 12px 20px; }
     .les-teach li { font-size: 0.9rem; color: var(--ink-light); margin-bottom: 5px; }
-    .les-key { font-family: 'Noto Serif SC', serif; font-weight: 600; color: var(--red); }
+    .les-key { font-family: var(--font-hz); font-weight: 600; color: var(--red); }
     .les-lat { font-style: italic; color: var(--blue); }
     .les-cta { display: flex; justify-content: center; }
 
@@ -1489,7 +1454,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       background: var(--surface); border: 1px solid var(--border-light);
       border-radius: var(--r); padding: 28px 20px; text-align: center; margin-bottom: 18px;
     }
-    .les-quiz-char { font-family: 'Noto Serif SC', serif; font-size: 2.6rem; font-weight: 600; color: var(--ink); }
+    .les-quiz-char { font-family: var(--font-hz); font-size: 2.6rem; font-weight: 600; color: var(--ink); }
     .les-quiz-lat { font-style: italic; color: var(--blue); font-size: 1rem; margin-top: 6px; }
     .les-quiz-ask { font-size: 0.82rem; color: var(--ink-muted); margin-top: 10px; }
     .les-quiz-speak {
@@ -1501,7 +1466,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       text-align: center; background: var(--surface); border: 1px solid var(--border-light);
       border-radius: var(--r); padding: 34px; max-width: 460px; margin: 0 auto;
     }
-    .les-result-score { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 800; }
+    .les-result-score { font-family: var(--font-display); font-size: 3rem; font-weight: 800; }
     .les-result.pass .les-result-score { color: #27ae60; }
     .les-result.fail .les-result-score { color: var(--red); }
     .les-result-msg { font-size: 0.95rem; color: var(--ink-light); margin: 8px 0 22px; }
@@ -1513,11 +1478,11 @@ box-shadow: 0 12px 40px var(--shadow-md);
     .imm-group { margin-bottom: 26px; }
     .imm-group-head {
       display: flex; align-items: baseline; gap: 10px;
-      font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700;
+      font-family: var(--font-display); font-size: 1.1rem; font-weight: 700;
       color: var(--ink); padding-bottom: 8px; margin-bottom: 10px;
       border-bottom: 1.5px solid var(--border-light);
     }
-    .imm-group-count { font-size: 0.72rem; font-family: 'DM Sans', sans-serif; font-weight: 400; color: var(--ink-muted); }
+    .imm-group-count { font-size: 0.72rem; font-family: var(--font-ui); font-weight: 400; color: var(--ink-muted); }
     .imm-item {
       display: flex; gap: 12px; align-items: flex-start;
       background: var(--surface); border: 1.5px solid var(--border-light);
@@ -1542,25 +1507,31 @@ box-shadow: 0 12px 40px var(--shadow-md);
 
     /* The one suggestion gets the dark treatment the Levels intro uses, so the
        eye lands on it before the counters. */
+    /* The one card that says what to do next. It used to be a near-black slab,
+       which read as a warning rather than an invitation; now it is the same
+       white panel as everything else, lifted by a warm tint and an accent rule. */
     .pick-card {
-      background: linear-gradient(135deg, var(--ink) 0%, #3a1e0c 100%);
-      border-color: transparent;
-      color: #f0e4d2;
-      box-shadow: 0 4px 18px var(--shadow);
+      background:
+        linear-gradient(180deg, var(--red-soft) 0%, var(--surface) 42%) no-repeat,
+        var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+      box-shadow: var(--panel-shadow);
+      position: relative; overflow: hidden;
     }
-    .pick-card h3 { color: #fff; border-bottom-color: rgba(255,255,255,0.18); }
-    .pick-lead { font-size: 0.9rem; color: rgba(255,255,255,0.82); line-height: 1.6; max-width: 62ch; }
-    .pick-lead strong { color: #fff; }
+    .pick-card::before {
+      content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+      background: var(--red);
+    }
+    .pick-card h3 { color: var(--ink); border-bottom-color: var(--border-light); }
+    .pick-lead { font-size: 0.95rem; color: var(--ink-light); line-height: 1.6; max-width: 62ch; }
+    .pick-lead strong { color: var(--ink); font-weight: 600; }
     .pick-chars {
-      font-family: 'Noto Serif SC', serif;
-      font-size: 1.3rem; letter-spacing: 0.06em; color: #fff;
+      font-family: var(--font-hz);
+      font-size: 1.3rem; letter-spacing: 0.06em; color: var(--ink);
       margin: 12px 0 4px; line-height: 1.7;
     }
     .pick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-    .pick-actions .btn-ghost {
-      border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.85); background: transparent;
-    }
-    .pick-actions .btn-ghost:hover { background: rgba(255,255,255,0.12); color: #fff; }
 
     .snap-verdict {
       font-size: 0.88rem; color: var(--ink-light); line-height: 1.65;
@@ -1609,12 +1580,12 @@ box-shadow: 0 12px 40px var(--shadow-md);
     .snap-state.full { color: #2f7d4f; font-weight: 600; }
 
     .pick-shape {
-      font-family: 'Noto Serif SC', serif;
-      font-size: 1.05rem; color: #fff; letter-spacing: 0.02em;
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.22);
+      font-family: var(--font-hz);
+      font-size: 1.05rem; color: var(--ink); letter-spacing: 0.02em;
+      background: var(--surface2);
+      border: 1px solid var(--border);
       border-radius: var(--r-sm); padding: 8px 14px;
-      display: inline-block; margin-bottom: 16px;
+      display: inline-block; margin: 12px 0 16px;
     }
 
     /* ── LEVELS: a level, and the units inside it ────────────────────────── */
@@ -1627,7 +1598,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       border-bottom: 2px solid var(--border);
     }
     .lvl-head-title {
-      font-family: 'Playfair Display', serif;
+      font-family: var(--font-display);
       font-size: 1.1rem; font-weight: 700; color: var(--ink);
       display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
     }
@@ -1671,7 +1642,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
     .unit-row.done .unit-icon { background: #2f7d4f; color: #fff; }
     .unit-title {
       font-size: 0.9rem; font-weight: 500; color: var(--ink);
-      font-family: 'Noto Serif SC', serif;
+      font-family: var(--font-hz);
     }
     .unit-gist { font-size: 0.74rem; color: var(--ink-muted); margin-top: 2px; }
     .unit-flag {
@@ -1698,7 +1669,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
     /* The formula, set apart from the prose so it reads as the thing to keep. */
     .pat-shape {
       display: inline-block;
-      font-family: 'Noto Serif SC', serif;
+      font-family: var(--font-hz);
       font-size: 1rem; color: var(--ink);
       background: var(--surface2); border: 1px solid var(--border-light);
       border-radius: var(--r-sm); padding: 7px 13px; margin-bottom: 9px;
@@ -1729,7 +1700,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
        of a sentence card's header row; here it leads the sentence instead. */
     .ex-head .sentence-audio-btn { margin-left: 0; flex: none; }
     .ex-hanzi {
-      font-family: 'Noto Serif SC', serif;
+      font-family: var(--font-hz);
       font-size: 1.15rem; line-height: 1.5; color: var(--ink); letter-spacing: 0.02em;
     }
     .ex-hanzi.big { font-size: 1.7rem; line-height: 1.45; }
@@ -1745,7 +1716,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       padding-left: 11px; margin-bottom: 10px;
       border-left: 2px solid var(--border);
     }
-    .ex-ctx-cn { font-family: 'Noto Serif SC', serif; font-size: 0.9rem; margin-right: 7px; }
+    .ex-ctx-cn { font-family: var(--font-hz); font-size: 0.9rem; margin-right: 7px; }
     .ex-card .sentence-words { margin-top: 11px; }
     .ex-none {
       font-size: 0.84rem; color: var(--ink-light); line-height: 1.6;
@@ -1770,7 +1741,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       border-radius: var(--r-sm); transition: border-color 0.15s;
     }
     .snd-word:hover { border-color: var(--red); }
-    .snd-char { font-family: 'Noto Serif SC', serif; font-size: 1.1rem; color: var(--ink); }
+    .snd-char { font-family: var(--font-hz); font-size: 1.1rem; color: var(--ink); }
     .snd-py { font-size: 0.68rem; color: var(--ink-muted); }
 
     .wd-group { margin-top: 16px; }
@@ -1780,7 +1751,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
     }
     .wd-chars { display: flex; flex-wrap: wrap; gap: 6px; }
     .wd-chip {
-      font-family: 'Noto Serif SC', serif; font-size: 1rem; color: var(--ink);
+      font-family: var(--font-hz); font-size: 1rem; color: var(--ink);
       padding: 4px 9px; cursor: pointer;
       background: var(--surface); border: 1px solid var(--border-light);
       border-radius: var(--r-sm); transition: border-color 0.15s;
@@ -1811,10 +1782,10 @@ box-shadow: 0 12px 40px var(--shadow-md);
       background: var(--surface2); font-size: 0.76rem;
     }
     .idx-title {
-      font-family: 'Noto Serif SC', serif; font-size: 0.9rem; color: var(--ink);
+      font-family: var(--font-hz); font-size: 0.9rem; color: var(--ink);
     }
     .idx-shape {
-      font-family: 'Noto Serif SC', serif;
+      font-family: var(--font-hz);
       font-size: 0.74rem; color: var(--ink-muted); margin-top: 2px;
     }
     .idx-count { font-size: 0.68rem; color: var(--ink-muted); text-align: right; }
@@ -1850,7 +1821,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
     .les-quiz-char.long { font-size: 1.5rem; line-height: 1.5; max-width: 30ch; margin: 0 auto; }
     .quiz-options.wide { grid-template-columns: 1fr; }
     .quiz-options.wide .quiz-option {
-      font-family: 'Noto Serif SC', serif; font-size: 1.02rem; text-align: left;
+      font-family: var(--font-hz); font-size: 1.02rem; text-align: left;
     }
 
     /* These have to come after the base rules above, not up with the other
@@ -1877,61 +1848,70 @@ box-shadow: 0 12px 40px var(--shadow-md);
 </head>
 <body>
 
-<!-- SIDEBAR -->
-<aside class="sidebar">
-  <div class="sidebar-logo" onclick="goHome()" role="link" tabindex="0"
-       onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHome();}"
-       title="Back to the dashboard">
-    <span class="logo-hanzi">汉</span>
-    <div class="logo-text">
-      <h1>Mandarin Hub</h1>
-      <p>Joshua's Study Space</p>
-    </div>
+<!-- APP BAR — brand and the five destinations. On a phone .tabs becomes the
+     fixed bottom bar, which is why the icons live in the markup rather than
+     being added for small screens only. -->
+<header class="appbar">
+  <div class="appbar-inner">
+    <button class="brand" onclick="goHome()" title="Back to Today">
+      <span class="brand-hz">汉语</span><span class="brand-dot">.</span>
+    </button>
+    <nav class="tabs" id="appTabs">
+      <button class="tab active" onclick="showView('dashboard')" id="nav-dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        <span>Today</span>
+      </button>
+      <button class="tab" onclick="showView('learn')" id="nav-learn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h5v3H3zM9.5 12h5v9h-5zM16 5h5v16h-5z"/></svg>
+        <span>Levels</span>
+      </button>
+      <button class="tab" onclick="showView('flashcards')" id="nav-flashcards">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="14" rx="2.5"/><path d="M8 3h10.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>
+        <span>Practice</span>
+      </button>
+      <button class="tab" onclick="showView('vocabulary')" id="nav-vocabulary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v18H5.5A1.5 1.5 0 0 1 4 19.5z"/><path d="M8 3v18"/></svg>
+        <span>Words</span>
+      </button>
+      <button class="tab" onclick="toggleMore()" id="nav-more" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="19" cy="12" r=".6"/></svg>
+        <span>More</span>
+        <span class="nav-badge" id="fbNavBadge"></span>
+      </button>
+    </nav>
   </div>
-  <nav class="sidebar-nav">
-    <span class="nav-section-label">Where you are</span>
-    <button class="nav-btn active" onclick="showView('dashboard')" id="nav-dashboard">
-      <span class="icon">📊</span> Today
-    </button>
-    <button class="nav-btn" onclick="showView('learn')" id="nav-learn">
-      <span class="icon">🎓</span> Levels
-    </button>
-    <button class="nav-btn" onclick="showView('patterns')" id="nav-patterns">
-      <span class="icon">🧩</span> Patterns
-    </button>
-    <span class="nav-section-label">Practice</span>
-    <button class="nav-btn" onclick="showView('vocabulary')" id="nav-vocabulary">
-      <span class="icon">📚</span> All Words
-    </button>
-    <button class="nav-btn" onclick="showView('flashcards')" id="nav-flashcards">
-      <span class="icon">🃏</span> Flashcards
-    </button>
-    <button class="nav-btn" onclick="showView('flashcardbook')" id="nav-flashcardbook">
-      <span class="icon">📕</span> Flashcard Book
-      <span class="nav-badge" id="fbNavBadge"></span>
-    </button>
-    <button class="nav-btn" onclick="showView('quiz')" id="nav-quiz">
-      <span class="icon">✏️</span> Quiz
-    </button>
-    <span class="nav-section-label">Library</span>
-    <button class="nav-btn" onclick="showView('sentences')" id="nav-sentences">
-      <span class="icon">💬</span> Sentences
-    </button>
-    <button class="nav-btn" onclick="showView('immersion')" id="nav-immersion">
-      <span class="icon">🎬</span> Immersion Work
-    </button>
-    <button class="nav-btn" onclick="showView('lessons')" id="nav-lessons">
-      <span class="icon">📋</span> Lesson Archive
-    </button>
-  </nav>
-  <div class="sidebar-lessons" id="sidebarLessons"></div>
-</aside>
+</header>
+
+<!-- The rest of the destinations. Five tabs is the shape; these are the pages
+     that do not earn one. -->
+<div class="more-backdrop" id="moreBackdrop" onclick="closeMore()"></div>
+<div class="more-sheet" id="moreSheet" role="menu" aria-label="More pages">
+  <div class="more-grip"></div>
+  <button class="more-item" onclick="showView('patterns')" id="nav-patterns">
+    <span class="more-ic">🧩</span><span>Patterns<small>Every structure, and its level</small></span>
+  </button>
+  <button class="more-item" onclick="showView('flashcardbook')" id="nav-flashcardbook">
+    <span class="more-ic">📕</span><span>Flashcard Book<small>Words you set aside</small></span>
+    <span class="nav-badge" id="fbSheetBadge"></span>
+  </button>
+  <button class="more-item" onclick="showView('quiz')" id="nav-quiz">
+    <span class="more-ic">✏️</span><span>Quiz<small>Test your vocabulary</small></span>
+  </button>
+  <button class="more-item" onclick="showView('sentences')" id="nav-sentences">
+    <span class="more-ic">💬</span><span>Sentences<small>Lesson sentences, word by word</small></span>
+  </button>
+  <button class="more-item" onclick="showView('immersion')" id="nav-immersion">
+    <span class="more-ic">🎬</span><span>Immersion Work<small>Films, series and podcasts</small></span>
+  </button>
+  <button class="more-item" onclick="showView('lessons')" id="nav-lessons">
+    <span class="more-ic">📋</span><span>Lesson Archive<small>Every lesson, and new imports</small></span>
+  </button>
+</div>
 
 <!-- MAIN -->
 <div class="main">
   <div class="topbar">
     <div class="topbar-left">
-      <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
       <button class="back-btn hidden" id="backBtn" onclick="goBack()" aria-label="Back" title="Back">←</button>
       <div class="topbar-text">
         <div class="topbar-title" id="topbarTitle">Dashboard</div>
@@ -1940,6 +1920,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
     </div>
     <div class="topbar-actions" id="topbarActions"></div>
   </div>
+  <div class="lesson-strip" id="sidebarLessons"></div>
   <div class="content">
 
     <!-- DASHBOARD -->
@@ -2203,7 +2184,6 @@ box-shadow: 0 12px 40px var(--shadow-md);
 </div>
 
 <!-- SIDEBAR BACKDROP (mobile) -->
-<div class="sidebar-backdrop" onclick="closeSidebar()"></div>
 
 <!-- TOOLTIP -->
 <div class="tooltip" id="tooltip">
@@ -4159,9 +4139,14 @@ function showView(name, opts = {}) {
   }
 
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab, .more-item').forEach(b => b.classList.remove('active'));
   document.getElementById(`view-${name}`).classList.add('active');
   document.getElementById(`nav-${name}`)?.classList.add('active');
+  // A page that lives in the sheet has no tab of its own, so More carries the
+  // highlight for it — otherwise nothing in the bar shows where you are.
+  if (document.getElementById(`nav-${name}`)?.classList.contains('more-item')) {
+    document.getElementById('nav-more')?.classList.add('active');
+  }
   state.currentView = name;
   const meta = VIEW_META[name];
   document.getElementById('topbarTitle').textContent = meta.title;
@@ -4177,7 +4162,7 @@ function showView(name, opts = {}) {
   if (name === 'immersion') renderImmersion();
   if (name === 'lessons') renderLessonsManager();
   updateBackBtn();
-  closeSidebar();
+  closeMore();
 }
 
 window.addEventListener('popstate', e => {
@@ -4202,8 +4187,17 @@ function updateBackBtn() {
 
 function goHome() { showView('dashboard'); }
 
-function toggleSidebar() { document.body.classList.toggle('sidebar-open'); }
-function closeSidebar() { document.body.classList.remove('sidebar-open'); }
+function toggleMore() {
+  const open = document.body.classList.toggle('more-open');
+  document.getElementById('nav-more')?.setAttribute('aria-expanded', String(open));
+}
+function closeMore() {
+  document.body.classList.remove('more-open');
+  document.getElementById('nav-more')?.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('more-open')) closeMore();
+});
 
 // ─────────────────────────────────────────────
 // DASHBOARD
@@ -4211,7 +4205,7 @@ function closeSidebar() { document.body.classList.remove('sidebar-open'); }
 
 function renderDashboard() {
   // Deliberately corpus-wide: "where am I in Mandarin" is not a question about
-  // any one lesson, so the sidebar's lesson selector does not narrow it.
+  // any one lesson, so the lesson filter strip does not narrow it.
   lesBuild();
 
   renderSnapshot();
@@ -4219,7 +4213,7 @@ function renderDashboard() {
 
   // "Recent" = the selected lesson's words, or (when viewing all) the newest
   // lesson's. This panel is the one place on Today that still honours the
-  // sidebar's lesson selector, because it is about the material, not about you.
+  // lesson filter strip, because it is about the material, not about you.
   let recentPool = getAllVocab(state.activeLesson || 'all');
   if (!state.activeLesson) {
     const newest = Object.values(state.lessons)
@@ -4721,9 +4715,9 @@ function renderFlashcard() {
   } else if (mode === 'meaning') {
     // The prompt is English here, so there is nothing to speak without
     // giving away the answer — the whole face just flips.
-    frontContent = `<div class="fc-char" style="font-size:1.5rem;font-family:'DM Sans',sans-serif;font-weight:500">${card.meaning}</div>`;
+    frontContent = `<div class="fc-char" style="font-size:1.5rem;font-family:var(--font-ui);font-weight:500">${card.meaning}</div>`;
   } else if (mode === 'pinyin') {
-    frontContent = `<div class="fc-char fc-speak" style="font-size:2rem;font-family:'DM Sans',sans-serif;font-style:italic;color:var(--blue)" ${speak} title="Tap to hear">${card.pinyin}</div>`;
+    frontContent = `<div class="fc-char fc-speak" style="font-size:2rem;font-family:var(--font-ui);font-style:italic;color:var(--blue)" ${speak} title="Tap to hear">${card.pinyin}</div>`;
   }
 
   arena.innerHTML = `
@@ -4871,8 +4865,13 @@ function fbNoteDrillingBook() {
 }
 
 function fbUpdateBadge() {
-  const badge = document.getElementById('fbNavBadge');
-  if (badge) badge.textContent = fbCards.length ? String(fbCards.length) : '';
+  // Two badges now: one on the More tab, since the Flashcard Book lives in the
+  // sheet, and one on its row inside the sheet.
+  const n = fbCards.length ? String(fbCards.length) : '';
+  ['fbNavBadge', 'fbSheetBadge'].forEach(id => {
+    const badge = document.getElementById(id);
+    if (badge) badge.textContent = n;
+  });
 }
 
 let fbToastTimer = null;
@@ -5028,9 +5027,9 @@ function renderQuizQuestion() {
   if (type === 'char-to-meaning') {
     promptHtml = `<div ${speak}>${q.item.char}</div><div class="quiz-q-pinyin">${q.item.pinyin}</div><div class="quiz-q-prompt">What does this mean?</div>`;
   } else if (type === 'meaning-to-char') {
-    promptHtml = `<div class="quiz-q-char" style="font-size:1.6rem;font-family:'DM Sans';font-weight:500">${q.item.meaning}</div><div class="quiz-q-prompt">Which character is this?</div>`;
+    promptHtml = `<div class="quiz-q-char" style="font-size:1.6rem;font-family:var(--font-ui);font-weight:500">${q.item.meaning}</div><div class="quiz-q-prompt">Which character is this?</div>`;
   } else if (type === 'pinyin-to-char') {
-    promptHtml = `<div class="quiz-q-char" style="font-size:2rem;font-style:italic;font-family:'DM Sans';color:var(--blue)">${q.item.pinyin}</div><div class="quiz-q-prompt">Which character matches?</div>`;
+    promptHtml = `<div class="quiz-q-char" style="font-size:2rem;font-style:italic;font-family:var(--font-ui);color:var(--blue)">${q.item.pinyin}</div><div class="quiz-q-prompt">Which character matches?</div>`;
   } else if (type === 'char-to-pinyin') {
     promptHtml = `<div ${speak}>${q.item.char}</div><div class="quiz-q-prompt">What is the pinyin?</div>`;
   }
