@@ -1539,23 +1539,28 @@ box-shadow: 0 12px 40px var(--shadow-md);
     }
     .snap-rows { display: flex; flex-direction: column; gap: 2px; }
 
-    /* Today's history figures. These count what you have done, which is why
-       they are the big type on the page — the old ladder counted what you
-       had not. */
-    .hist-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 10px; margin: 18px 0 16px;
-    }
-    .hist-stat {
+    /* The Mandarin itself, big, where three counters used to be. This is the
+       only thing on Today that proves anything, and it proves it by being
+       readable. */
+    .snap-sent {
       background: var(--surface2); border: 1px solid var(--border-light);
-      border-radius: var(--r-sm); padding: 14px 16px;
+      border-radius: var(--r-sm); padding: 22px 20px 18px;
+      margin: 4px 0 14px; cursor: pointer; transition: border-color .15s;
     }
-    .hist-stat b {
-      display: block; font-family: var(--font-display);
-      font-size: 1.75rem; font-weight: 600; line-height: 1.05; color: var(--ink);
+    .snap-sent:hover { border-color: var(--red); }
+    .snap-hz {
+      font-family: var(--font-hz); font-size: 1.85rem; line-height: 1.5;
+      color: var(--ink); letter-spacing: 0.02em;
     }
-    .hist-stat span {
-      display: block; font-size: 0.76rem; color: var(--ink-muted); margin-top: 3px;
+    .snap-py { font-size: 0.92rem; color: var(--ink-light); margin-top: 7px; }
+    .snap-en { font-size: 0.92rem; color: var(--ink-muted); margin-top: 9px; }
+    .snap-hint {
+      font-size: 0.72rem; color: var(--ink-muted); opacity: 0.75; margin-top: 12px;
+    }
+    .snap-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .snap-actions .btn { padding: 6px 14px; font-size: 0.76rem; }
+    @media (max-width: 560px) {
+      .snap-hz { font-size: 1.5rem; }
     }
     .snap-next {
       font-size: 0.9rem; color: var(--ink-light); line-height: 1.6;
@@ -1570,12 +1575,6 @@ box-shadow: 0 12px 40px var(--shadow-md);
       display: grid; place-items: center;
       background: var(--surface2); color: var(--ink-muted);
       font-size: 0.64rem; font-weight: 600; cursor: help;
-    }
-    @media (max-width: 560px) {
-      .hist-stats { grid-template-columns: 1fr; gap: 8px; }
-      .hist-stat { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; }
-      .hist-stat b { font-size: 1.3rem; }
-      .hist-stat span { margin-top: 0; }
     }
     .snap-row {
       display: grid;
@@ -1662,7 +1661,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       margin: 0 0 5px 2px;
     }
     .unit-row {
-      display: grid; grid-template-columns: 30px 1fr auto auto;
+      display: grid; grid-template-columns: 30px 1fr auto;
       align-items: center; gap: 12px;
       padding: 11px 13px; margin-bottom: 4px;
       background: var(--surface); border: 1px solid var(--border-light);
@@ -1807,7 +1806,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
     }
     .idx-rows { display: flex; flex-direction: column; gap: 4px; }
     .idx-row {
-      display: grid; grid-template-columns: 28px 1fr auto 56px;
+      display: grid; grid-template-columns: 28px 1fr;
       align-items: center; gap: 12px;
       padding: 10px 13px; cursor: pointer;
       background: var(--surface); border: 1px solid var(--border-light);
@@ -1876,11 +1875,9 @@ box-shadow: 0 12px 40px var(--shadow-md);
       .lvl-head { align-items: flex-start; }
       .lvl-head-actions { width: 100%; }
       .pick-chars { font-size: 1.15rem; }
-      .unit-row { grid-template-columns: 26px 1fr auto; }
+      .unit-row { grid-template-columns: 26px 1fr; }
       .unit-flag { grid-column: 2; text-align: left; margin-top: 4px; }
-      .unit-band { grid-column: 3; grid-row: 1; }
-      .idx-row { grid-template-columns: 24px 1fr 52px; }
-      .idx-count { display: none; }
+      .idx-row { grid-template-columns: 24px 1fr; }
       .ex-hanzi.big { font-size: 1.45rem; }
     }
   </style>
@@ -1960,7 +1957,6 @@ box-shadow: 0 12px 40px var(--shadow-md);
     </div>
     <div class="topbar-actions" id="topbarActions"></div>
   </div>
-  <div class="lesson-strip" id="sidebarLessons"></div>
   <div class="content">
 
     <!-- DASHBOARD -->
@@ -1970,7 +1966,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
         <div id="pickUpBody"></div>
       </div>
       <div class="dash-card dash-wide">
-        <h3>What you have been doing</h3>
+        <h3>You already know this one</h3>
         <div id="snapshotBody"></div>
       </div>
       <div class="dashboard-grid">
@@ -2001,8 +1997,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
     <!-- PATTERNS -->
     <div class="view" id="view-patterns">
       <div class="les-intro">
-        <h2>Patterns</h2>
-        <p>Every structure in the syllabus, in one list, with the level it belongs to. Each row opens the unit on its level, where the shape is explained and shown in sentences from your lessons.</p>
+        <p>Every sentence shape you have met, in one list. Each row opens it up, explained and shown in sentences from your own lessons.</p>
       </div>
       <div id="patternsBody"></div>
     </div>
@@ -2101,8 +2096,6 @@ box-shadow: 0 12px 40px var(--shadow-md);
       </div>
       <div id="quizResults" style="display:none">
         <div class="quiz-results">
-          <div class="quiz-score-big" id="quizFinalScore"></div>
-          <div class="quiz-score-label">Correct Answers</div>
           <div class="quiz-result-msg" id="quizResultMsg"></div>
           <div style="display:flex;gap:12px;justify-content:center">
             <button class="btn btn-primary" onclick="startQuizFromSetup()">Play Again</button>
@@ -2168,8 +2161,7 @@ box-shadow: 0 12px 40px var(--shadow-md);
       <!-- HOME / MAP -->
       <div id="les-home">
         <div class="les-intro">
-          <h2>Your toolkit</h2>
-          <p>The pieces of Mandarin you have met, taught with sentences from your own lessons. Nothing is locked and nothing is a syllabus — work through whatever is useful, in any order. Small numbers on the right are a rough guide to how early something usually comes up; they are not a test to pass.</p>
+          <p>The pieces of Mandarin you have met, taught with sentences from your own lessons. Nothing is locked and nothing is a syllabus — work through whatever is useful, in any order. Things near the top of each group tend to be the ones that come up earliest.</p>
           <div class="les-progress-row">
             <button class="btn btn-ghost" style="padding:6px 14px;font-size:0.76rem" onclick="lesMarkKnown(event)">Already know the basics?</button>
             <button class="btn btn-ghost" style="padding:6px 14px;font-size:0.76rem" onclick="lesResetAll()">Untick everything</button>
@@ -4138,13 +4130,13 @@ function patchSentAudio(s) {
 // ─────────────────────────────────────────────
 
 const VIEW_META = {
-  dashboard: { title: 'Today', sub: 'What you have been doing, and something to try next' },
+  dashboard: { title: 'Today', sub: 'One thing to pick up, and some Mandarin you already know' },
   learn: { title: 'Your toolkit', sub: 'Sounds, structures and the things you can say' },
-  patterns: { title: 'Patterns', sub: 'Every structure, and the level it belongs to' },
+  patterns: { title: 'Patterns', sub: 'Every structure you have met, in one list' },
   vocabulary: { title: 'All Words', sub: 'Every word you have met, however you want it sorted' },
   flashcards: { title: 'Flashcards', sub: 'Practice character recall with flip cards' },
   flashcardbook: { title: 'Flashcard Book', sub: 'Words you set aside to learn' },
-  quiz: { title: 'Quiz', sub: 'Test your vocabulary knowledge' },
+  quiz: { title: 'Quiz', sub: 'See which words have stuck' },
   sentences: { title: 'Sentences & Dialogues', sub: 'Review lesson sentences word by word' },
   immersion: { title: 'Immersion Work', sub: 'Films, series and podcasts to work through' },
   lessons: { title: 'Lesson Archive', sub: 'Every lesson, and where new ones come in' },
@@ -4270,61 +4262,55 @@ function renderDashboard() {
   `).join('');
 }
 
-// Where the studying stands, by level and in words. This used to be a row of
-// counts — words met, words marked learned, words in the level — which measured
-// the size of the collection rather than how far through the language you are.
-// A level now reads by what it is made of: its sounds, structures and the
-// things you can say with them, and how many of those you have worked through.
-// What you have been doing — not where you sit on a test ladder.
+// This card has been a scoreboard twice over: first six HSK rows that all read
+// "Not started", then three big numbers — words met, sentences recorded,
+// structures used. Both measured the size of the collection. Neither is what
+// learning a language feels like, and a tally of 678 words tells you nothing
+// you can say out loud.
 //
-// This used to be six HSK rows, and with nothing ticked off all six read
-// "Not started", which is a strange thing to tell someone who has been having
-// lessons for a year. You are not starting from scratch and you are not sitting
-// the exam, so the measure is your own history: lessons behind you, words met,
-// shapes your teacher has actually used.
+// So it shows a sentence instead. One you have already had in a lesson, in
+// Chinese, out loud if you tap it. The proof is the Mandarin itself.
+let snapSentence = null;
+
 function renderSnapshot() {
   const el = document.getElementById('snapshotBody');
   if (!el) return;
 
-  const lessons = Object.values(state.lessons)
-    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  if (!lessons.length) {
+  const pool = getAllSentences('all').filter(s => (s.words || []).length);
+  if (!pool.length) {
     el.innerHTML = `<p class="snap-verdict">Nothing imported yet — add a lesson in the Lesson Archive and this fills in.</p>`;
     return;
   }
 
-  const words = uniqueVocab(getAllVocab('all')).filter(v => v.char);
-  const sentences = getAllSentences('all').length;
-  const seen = lesData.filter(s => s.kind !== 'words' && s.examples && s.examples.length).length;
-  const first = lessons[0].date, last = lessons[lessons.length - 1].date;
-  const months = (() => {
-    const a = new Date(first), b = new Date(last);
-    const m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
-    return m;
-  })();
-  const span = months >= 12
-    ? `${Math.floor(months / 12)} year${months >= 24 ? 's' : ''}${months % 12 ? ` and ${months % 12} month${months % 12 === 1 ? '' : 's'}` : ''}`
-    : `${Math.max(months, 1)} month${months === 1 ? '' : 's'}`;
-
-  const stat = (n, label) => `<div class="hist-stat"><b>${n}</b><span>${label}</span></div>`;
-
-  // The one forward-looking line. A suggestion, never a scold.
-  const next = lesNextUnit(lesWorkingLevel());
-  const nudge = next
-    ? `Something you could look at next: ${UNIT_ICON[next.kind]} <strong>${esc(next.title)}</strong> — ${esc(next.gist)}`
-    : `You have been through everything here. Keep it warm with a mixed drill.`;
+  // Keep the same one across re-renders so the card does not reshuffle under
+  // you every time something else on the page updates.
+  if (!snapSentence || !pool.includes(snapSentence)) {
+    snapSentence = pool[Math.floor(Math.random() * pool.length)];
+  }
+  const s = snapSentence;
+  const hanzi = (s.words || []).map(w => w[1]).join('');
+  const pinyin = (s.words || []).map(w => w[0]).filter(Boolean).join(' ');
+  const play = s.audio
+    ? `playSentenceAudio(event,'${jsq(s.audio)}','${jsq(hanzi)}')`
+    : `speakChinese('${jsq(hanzi)}',event)`;
 
   el.innerHTML = `
-    <p class="snap-verdict">
-      <strong>${lessons.length} lesson${lessons.length === 1 ? '' : 's'}</strong> with your teacher over ${span},
-      the most recent on <strong>${esc(last)}</strong>. Everything below is built from those.
-    </p>
-    <div class="hist-stats">
-      ${stat(words.length, 'words met')}
-      ${stat(sentences, 'sentences recorded')}
-      ${stat(seen, 'structures your lessons use')}
+    <div class="snap-sent" onclick="${play}" role="button" tabindex="0" title="Tap to hear it"
+         onkeydown="if(event.key==='Enter'){${play}}">
+      <div class="snap-hz">${esc(hanzi)}</div>
+      <div class="snap-py">${esc(pinyin)}</div>
+      <div class="snap-en">${esc(s.translation || '')}</div>
+      <div class="snap-hint">🔊 tap to hear it</div>
     </div>
-    <p class="snap-next">${nudge}</p>`;
+    <div class="snap-actions">
+      <button class="btn btn-ghost" onclick="snapAnother()">Another one</button>
+      <button class="btn btn-ghost" onclick="showView('sentences')">All sentences</button>
+    </div>`;
+}
+
+function snapAnother() {
+  snapSentence = null;
+  renderSnapshot();
 }
 
 // Exactly one suggestion, and it has to be small enough to actually do on a
@@ -4396,8 +4382,8 @@ function renderPatterns() {
         </div>
         ${bare
           ? `<div class="unit-flag" title="No sentence in your lessons uses this shape">not in your lessons</div>`
-          : `<div class="idx-count">${s.examples.length} example${s.examples.length === 1 ? '' : 's'}</div>`}
-        <div class="idx-level" title="Roughly HSK ${s.level} — how early this usually comes up">${s.level}</div>
+          : ''}
+
       </div>`;
   }).join('');
 
@@ -4610,7 +4596,6 @@ function renderVocab() {
       <button class="vocab-group-head${open ? ' open' : ''}" onclick="toggleVocabGroup('${jsq(g.key)}')" aria-expanded="${open}">
         <span class="vgh-chevron">${open ? '▾' : '▸'}</span>
         <span class="vgh-label">${g.label}</span>
-        <span class="vgh-count">${g.items.length}</span>
       </button>
       ${open ? `<div class="vocab-grid">${g.items.map(cardHtml).join('')}</div>` : ''}
     </section>`;
@@ -4739,8 +4724,7 @@ function renderFlashcard() {
   const current = state.fcIndex + 1;
   const pct = Math.round((current / total) * 100);
 
-  document.getElementById('fcCounter').textContent =
-    `${current} / ${total}` + (learnedCount > 0 ? ` · ${learnedCount} learned` : '');
+  document.getElementById('fcCounter').textContent = `${current} / ${total}`;
   document.getElementById('fcProgress').style.width = `${pct}%`;
 
   // The Chinese text is the play button — tapping it speaks the word, and a
@@ -4980,7 +4964,7 @@ function renderFlashcardBook() {
   const cards = [...fbCards].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
 
   toolbar.innerHTML = `
-    <span class="fb-count"><strong>${fbCards.length}</strong> card${fbCards.length === 1 ? '' : 's'} set aside</span>
+    <span class="fb-count">Words you set aside</span>
     <button class="btn btn-primary" onclick="fbStudy()">🃏 Study these</button>
     <button class="btn btn-ghost" onclick="fbQuiz()" ${fbCards.length < 4 ? 'disabled title="Needs at least 4 cards"' : ''}>✏️ Quiz these</button>
     <button class="btn btn-ghost" onclick="fbClear()">Clear book</button>
@@ -5136,18 +5120,14 @@ function nextQuestion() {
 function showQuizResults() {
   document.getElementById('quizPlay').style.display = 'none';
   document.getElementById('quizResults').style.display = 'block';
-  const total = state.quizQuestions.length;
-  const score = state.quizScore;
-  const pct = Math.round((score/total)*100);
-  document.getElementById('quizFinalScore').textContent = `${score}/${total}`;
-  const msgs = [
-    [90, '🏆 Excellent! Outstanding work!'],
-    [70, '🎯 Great job! Keep it up!'],
-    [50, '📚 Good effort! Review and try again!'],
-    [0, '💪 Keep studying — you\'ll get there!'],
-  ];
-  const msg = msgs.find(([threshold]) => pct >= threshold)?.[1] || msgs[3][1];
-  document.getElementById('quizResultMsg').textContent = msg;
+  // No score, no percentage. A quiz here is a way of finding out which words
+  // have not stuck yet, and the useful half of that is the list underneath.
+  const missed = state.quizQuestions.length - state.quizScore;
+  document.getElementById('quizResultMsg').textContent = missed === 0
+    ? '🎉 All of them. Nothing to go back over.'
+    : missed === 1
+      ? '👍 One to go back over — it is below.'
+      : 'A few to go back over — they are below.';
   renderQuizMissed();
 }
 
@@ -5278,7 +5258,6 @@ function renderSentences() {
     return `
       <div class="sentence-card">
         <div class="sentence-header">
-          <span class="sentence-num">#${s.id}</span>
           <span class="sentence-type-tag ${typeClasses[s.type]}">${typeLabels[s.type]}</span>
           ${audioHtml}
         </div>
@@ -5774,7 +5753,7 @@ function renderLessonsManager() {
       <span class="lesson-row-icon">${probs.length ? '⚠️' : '📖'}</span>
       <div class="lesson-row-info">
         <div class="lesson-row-title">${l.title}</div>
-        <div class="lesson-row-meta">${l.vocabCount} words · ${l.sentenceCount} sentences${l.images?.length ? ` · ${l.images.length} materials` : ''} · ${l.date}</div>
+        <div class="lesson-row-meta">${l.date}</div>
         ${probs.length ? `<div class="lesson-row-prob">${esc(probs.join(' · '))}</div>` : ''}
         ${lessonAudioSynth(l.id) ? `<div class="lesson-row-note">audio is synthesised — this export came without your teacher's recordings</div>` : ''}
       </div>
@@ -5787,12 +5766,19 @@ function renderLessonsManager() {
 // SIDEBAR LESSONS
 // ─────────────────────────────────────────────
 
+// The row of lesson dates that used to sit under the header on every page is
+// gone. It framed the whole site as a filing cabinet of dates — and the dates
+// are the least interesting thing about any of this. Filtering by lesson still
+// exists where it is actually useful (the dropdown on Words, Flashcards, Quiz
+// and Sentences), and the Lesson Archive is still the place to see them all.
+//
+// Kept as a no-op so the dozen callers scattered through the file do not each
+// need a guard.
 function renderSidebarLessons() {
-  // Newest first — the lesson you just had is the one you reach for. Matches
-  // the ordering the lesson dropdowns already use.
+  const el = document.getElementById('sidebarLessons');
+  if (!el) return;
   const lessons = Object.values(state.lessons)
     .sort((a,b) => (b.date || '').localeCompare(a.date || ''));
-  const el = document.getElementById('sidebarLessons');
   el.innerHTML = `<h4>My Lessons</h4>
     <div class="lesson-chip ${!state.activeLesson ? 'active-lesson' : ''}" onclick="setActiveLesson(null)">
       <div class="lesson-dot" style="background:var(--ink-muted)"></div>
@@ -6415,9 +6401,7 @@ function lesRenderMap() {
           <div class="unit-gist">${esc(s.gist)}</div>
         </div>
         ${bare ? `<div class="unit-flag" title="No sentence in your lessons uses this shape">not in your lessons</div>` : ''}
-        ${s.level && s.level !== 99
-          ? `<div class="unit-band" title="Roughly HSK ${s.level} — a rough guide to how early this usually comes up, nothing to pass">${s.level}</div>`
-          : ''}
+
       </div>`;
   };
 
@@ -6441,7 +6425,7 @@ function lesRenderMap() {
         <div class="lvl-head">
           <div class="lvl-head-text">
             <div class="lvl-head-title">${UNIT_ICON[g.kind]} ${esc(g.label)}</div>
-            <div class="lvl-dots"><span class="lvl-note">${esc(g.blurb)}${done ? ` · ${done} of ${us.length} worked through` : ''}</span></div>
+            <div class="lvl-dots"><span class="lvl-note">${esc(g.blurb)}</span></div>
           </div>
         </div>
         <div class="unit-group">${us.map(unitRow).join('')}</div>
@@ -6905,10 +6889,10 @@ function lesFinishQuiz() {
   const hasNext = nextIdx >= 0;
   document.getElementById('lesQuizWrap').innerHTML = `
     <div class="les-result ${passed ? 'pass' : 'fail'}">
-      <div class="les-result-score">${Math.round(pct * 100)}%</div>
+      <div class="les-result-score">${passed ? '✓' : '↺'}</div>
       <div class="les-result-msg">${passed
-        ? `${q.score} of ${q.questions.length}. Unit ticked off.${hasNext ? '' : ' That is the last unit.'}`
-        : `${q.score} of ${q.questions.length}. You need ${Math.round(LES_PASS * 100)}% — read it again and come back.`}</div>
+        ? `That has stuck — unit ticked off.${hasNext ? '' : ' That is the last unit.'}`
+        : `Not quite stuck yet. Read it through once more and come back to it.`}</div>
       <div class="les-result-actions">
         ${passed && hasNext ? `<button class="btn btn-primary" onclick="lesOpen(${nextIdx})">Next unit →</button>` : ''}
         ${!passed ? `<button class="btn btn-primary" onclick="lesGoto('learn')">Read it again</button>` : ''}
@@ -7010,7 +6994,7 @@ function immRowClick(id, event) {
 function renderImmersion() {
   const total = IMMERSION.reduce((n, g) => n + g.items.length, 0);
   const done = IMMERSION.reduce((n, g) => n + g.items.filter(i => immDone.has(i.id)).length, 0);
-  document.getElementById('immCount').textContent = `${done} of ${total} done`;
+  document.getElementById('immCount').textContent = '';
   document.getElementById('immList').innerHTML = IMMERSION.map(g => {
     const gDone = g.items.filter(i => immDone.has(i.id)).length;
     const rows = g.items.map(it => {
@@ -7027,7 +7011,7 @@ function renderImmersion() {
     }).join('');
     return `
       <section class="imm-group">
-        <div class="imm-group-head">${g.label} <span class="imm-group-count">${gDone} / ${g.items.length}</span></div>
+        <div class="imm-group-head">${g.label}</div>
         ${rows}
       </section>`;
   }).join('');
